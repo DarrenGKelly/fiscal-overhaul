@@ -1,13 +1,21 @@
 /**
- * Economy panel tab order: Budget, Taxation, Services, Production, Loans, so the three district-aware tabs sit
- * together. Vanilla's order is Budget, Loan, Taxation, Services, Production (enum Dv = 0..4 in the game bundle).
+ * Economy panel tab order: Budget, Taxation, Services, Production, Recreation, Loans, so the three district-aware tabs
+ * sit together. Vanilla's order is Budget, Loan, Taxation, Services, Production, Recreation (the tab enum = 0..5 in the
+ * game bundle; Recreation, game version 1.7.0f1, shows only with the Park Adventures DLC).
  */
 
 /** Vanilla tab enum value -> position in our order. */
-const ORDER: Record<number, number> = { 0: 0, 2: 1, 3: 2, 4: 3, 1: 4 };
+const ORDER: Record<number, number> = { 0: 0, 2: 1, 3: 2, 4: 3, 5: 4, 1: 5 };
 
 /** The economy panel's `feature` names, by tab id (EconomyPanel's tab list in the game bundle). */
-const FEATURES: Record<number, string> = { 0: "City Budget", 1: "Loan", 2: "Taxation", 3: "Service Budgets", 4: "Production Panel" };
+const FEATURES: Record<number, string> = {
+  0: "City Budget",
+  1: "Loan",
+  2: "Taxation",
+  3: "Service Budgets",
+  4: "Production Panel",
+  5: "Recreation Panel",
+};
 
 /**
  * The children in our order, or the same array when they are not the economy tab set (every child must carry a

@@ -62,7 +62,7 @@ See where your city's money has been going, and run it district by district. Fis
 **Reset**: district service budgets, and density tax rates.
 
 ## Compatibility
-* Game version 1.6.x.
+* Game version 1.7.x (the Park Adventures update).
 * Replaces the vanilla Budget and Services pages and extends the Taxation tab and the Economy panel's tab bar: another mod that replaces any of those may conflict. Mods that change how taxes are charged may interact with district and density tax rates.
 * **Saves**: the mod keeps its district history, district tax rates and district service budgets in your save. Removing the mod is safe: the save still loads, the game skips that data, and taxes and services go back to vanilla.
 
@@ -90,7 +90,7 @@ If you enjoy the mod and want to say thanks, you can [buy me a coffee on Ko-fi](
 	<!--Version of the mod. Keep in step with UI/mod.json "version" and the newest CHANGELOG.md entry-->
 	<ModVersion Value="1.3.1" />
 	<!--Recommended version of the base game to use the mod (at most 12 characters)-->
-	<GameVersion Value="1.6.*" />
+	<GameVersion Value="1.7.*" />
 	<!--Dependency for the mod, can be set multiple times (none)-->
 	<!--Required DLC, can be set multiple times. Supported values are "Landmark Buildings", "San Fransisco Set", "Beach Properties", "Urban Promenades", "Modern Architecture" (none)-->
 	<!--Change log for new version. Single line or multi line. Supports minimal markdown subset (as LongDescription)-->

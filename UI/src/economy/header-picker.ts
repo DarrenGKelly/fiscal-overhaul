@@ -6,9 +6,9 @@ import { showsTaxDistrictSelector, taxDistrictOptions, taxViewKey } from "../tax
 import { orderEconomyTabs } from "./tab-order";
 
 /** Vanilla's economy tab enum (Dv in the game bundle). */
-export const TAB = { Budget: 0, Loan: 1, Taxation: 2, Services: 3, Production: 4 } as const;
+export const TAB = { Budget: 0, Loan: 1, Taxation: 2, Services: 3, Production: 4, Recreation: 5 } as const;
 
-/** The tabs the district picker drives: Budget, Taxation, Services. Production and Loans are city-only. */
+/** The tabs the district picker drives: Budget, Taxation, Services. Production, Recreation and Loans are city-only. */
 export function isDistrictTab(tab: number): boolean {
   return tab === TAB.Budget || tab === TAB.Taxation || tab === TAB.Services;
 }

@@ -125,6 +125,19 @@ describe("childRows", () => {
     const upkeep = item("Upkeep", [["A", 0]]);
     expect(childRows(upkeep, "expense", [], history("d1"))[0].value).toBe(-30);
   });
+  it("a hideWhenZero source (1.7's leisure fee) is hidden at 0, as vanilla's breakdown; the others keep their colours", () => {
+    const fees: BudgetItemLike = { ...TAXES, sources: [TAXES.sources[0], { ...TAXES.sources[1], hideWhenZero: true }] };
+    const all = childRows(TAXES, "income", [7, 9], history());
+    const rows = childRows(fees, "income", [7, 0], history());
+    expect(rows.map((r) => r.source.id)).toEqual(["ResidentialTaxes"]);
+    expect(rows[0].color).toBe(all[0].color);
+  });
+
+  it("a hideWhenZero source with a value, or a plain source at 0, still shows", () => {
+    const fees: BudgetItemLike = { ...TAXES, sources: [TAXES.sources[0], { ...TAXES.sources[1], hideWhenZero: true }] };
+    expect(childRows(fees, "income", [7, 5], history()).map((r) => r.value)).toEqual([7, 5]);
+    expect(childRows(TAXES, "income", [0, 0], history()).map((r) => r.value)).toEqual([0, 0]);
+  });
 });
 
 describe("buildSourceSeries", () => {

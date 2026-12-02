@@ -1,5 +1,9 @@
 # Update log
 
+## 2026-12-02
+
+* **Game version 1.7.0f1** (the Park Adventures free update): the known list is `1.7.0f1` only (a 1.7 build can't load on 1.6); the tax charge is unchanged; the happiness copy is re-synced with 1.7's leisure rework (it now also writes vanilla's leisure-quality array, which 1.7's leisure systems read, and the ParkPride factor); district tax rates and service upkeep apply overlay (park) districts as vanilla does; the Budget tab hides the new leisure fee and upkeep rows at 0, as vanilla; the Economy tab bar knows the new Recreation tab, which had turned the district picker off. [impl/tax-engine.md](impl/tax-engine.md), [impl/tax-engine-effects.md § Happiness](impl/tax-engine-effects.md#happiness)
+
 ## 2026-11-09
 
 * **Store screenshots renamed for v1.3.0** (the user's version): the set was named `-v1-2-0`, a released version (the Windows checkout had no tags); reinstalled from the same captures as `-v1-3-0`. Autodev PR titles never take a `vX.Y.Z - ` prefix (promote.py skips those). [git-workflow.md](git-workflow.md#autonomous-sessions-autodev), [releasing.md § Screenshots](releasing.md#screenshots)

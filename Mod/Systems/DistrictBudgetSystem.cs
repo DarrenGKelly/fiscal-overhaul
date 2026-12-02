@@ -216,6 +216,7 @@ namespace FiscalOverhaul
                     m_Weights = weights,
                     m_AtCityRate = atCityRate,
                     m_DistrictModifiers = GetBufferLookup<DistrictModifier>(true),
+                    m_CurrentOverlayDistricts = GetComponentLookup<CurrentOverlayDistrict>(true),
                     m_Rates = rates,
                     m_EngineCharges = m_TaxEngine.Mode == TaxEngineMode.Engine,
                     m_Records = records,
@@ -245,6 +246,7 @@ namespace FiscalOverhaul
                     m_ResourcePrefabs = m_ResourceSystem.GetPrefabs(),
                     m_EconomyParameterData = m_EconomyParameterQuery.GetSingleton<EconomyParameterData>(),
                     m_CityModifiers = EntityManager.GetBuffer<CityModifier>(m_CitySystem.City, true),
+                    m_Overlay = OverlayDistrictContext.Create(this),
                     m_CurrentDistricts = currentDistricts,
                     m_Owners = owners,
                     m_AreaOf = areaOf,
@@ -475,6 +477,7 @@ namespace FiscalOverhaul
             [ReadOnly] public NativeArray<int> m_TaxRates;
             [ReadOnly] public ComponentLookup<CurrentDistrict> m_CurrentDistricts;
             [ReadOnly] public ComponentLookup<Owner> m_Owners;
+            [ReadOnly] public ComponentLookup<CurrentOverlayDistrict> m_CurrentOverlayDistricts;
             [ReadOnly] public BufferLookup<DistrictModifier> m_DistrictModifiers;
             [ReadOnly] public NativeHashMap<Entity, int> m_AreaOf;
             public int m_Outside;
@@ -539,9 +542,13 @@ namespace FiscalOverhaul
                         {
                             row = 1;
                             cityRate = output != Resource.NoResource ? TaxSystem.GetCommercialTaxRate(output, m_TaxRates) : TaxSystem.GetTaxRate(TaxAreaType.Commercial, m_TaxRates);
+                            // Game version 1.7.0f1: the policies of the district and of the property's overlay
+                            // district (a park district) both apply, as in vanilla ServiceCompanySystem.
+                            var currentDistrict = new CurrentDistrict(district);
+                            m_CurrentOverlayDistricts.TryGetComponent(renters[i].m_Property, out CurrentOverlayDistrict overlay);
                             districtRate = output != Resource.NoResource
-                                ? TaxSystem.GetModifiedCommercialTaxRate(output, m_TaxRates, district, m_DistrictModifiers)
-                                : TaxSystem.GetModifiedTaxRate(TaxAreaType.Commercial, m_TaxRates, district, m_DistrictModifiers);
+                                ? TaxSystem.GetModifiedCommercialTaxRate(output, m_TaxRates, currentDistrict, overlay, m_DistrictModifiers)
+                                : TaxSystem.GetModifiedTaxRate(TaxAreaType.Commercial, m_TaxRates, currentDistrict, overlay, m_DistrictModifiers);
                         }
                         else if (output != Resource.NoResource && m_ResourceDatas.TryGetComponent(m_ResourcePrefabs[output], out ResourceData data) && data.m_Weight == 0f)
                         {
@@ -604,6 +611,7 @@ namespace FiscalOverhaul
             [ReadOnly] public ResourcePrefabs m_ResourcePrefabs;
             [ReadOnly] public EconomyParameterData m_EconomyParameterData;
             [ReadOnly] public DynamicBuffer<CityModifier> m_CityModifiers;
+            public OverlayDistrictContext m_Overlay;
             [ReadOnly] public ComponentLookup<CurrentDistrict> m_CurrentDistricts;
             [ReadOnly] public ComponentLookup<Owner> m_Owners;
             [ReadOnly] public NativeHashMap<Entity, int> m_AreaOf;
@@ -645,7 +653,13 @@ namespace FiscalOverhaul
                         if (upkeep.m_Upkeep.m_Resource == Resource.Money)
                         {
                             CityUtils.ApplyModifier(ref value, m_CityModifiers, CityModifierType.CityServiceBuildingBaseUpkeepCost);
-                            value += wages;
+                            // Game version 1.7.0f1: an overlay (park) district's maintenance and staff budgets, as vanilla.
+                            OverlayDistrictUtils.ApplyBudget(ref value, entity, DistrictOption.MaintenanceBudget, DistrictModifierType.MaintenanceBudget, in m_Overlay);
+                            OverlayDistrictUtils.ApplyModifier(ref value, entity, DistrictModifierType.BuildingUpkeep, in m_Overlay);
+                            float staff = wages;
+                            OverlayDistrictUtils.ApplyBudget(ref staff, entity, DistrictOption.StaffBudget, DistrictModifierType.StaffBudget, in m_Overlay);
+                            OverlayDistrictUtils.ApplyModifier(ref staff, entity, DistrictModifierType.StaffCost, in m_Overlay);
+                            value += staff;
                             if (inactive) value *= 0.1f;
                             value *= budget / 100f;
                         }

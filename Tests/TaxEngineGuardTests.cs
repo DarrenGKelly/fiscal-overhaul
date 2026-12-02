@@ -18,18 +18,17 @@ namespace FiscalOverhaul.Tests
         public void GameVersion1_6_3f1_RunsTheEngine()
         {
             Assert.Equal(TaxEngineMode.Engine, TaxEngineGuardLogic.Decide("1.6.3f1", Known, structureOk: true, forceUntested: false, masterOn: true));
-            Assert.Equal(TaxEngineMode.Engine, TaxEngineGuardLogic.Decide("1.6.3f1", TaxEngineGuardLogic.KnownGameVersions, structureOk: true, forceUntested: false, masterOn: true));
             Assert.Equal(TaxEngineWarning.None, TaxEngineGuardLogic.WarningFor(true, true, false, true));
         }
 
         [Theory]
         [InlineData(false)]
         [InlineData(true)]
-        public void GameVersion1_6_5f1_IsUnknown_BlockedUnlessForced(bool force)
+        public void GameVersion1_7_1f1_IsUnknown_BlockedUnlessForced(bool force)
         {
-            Assert.Equal(TaxEngineMode.Blocked, TaxEngineGuardLogic.Decide("1.6.5f1", Known, structureOk: true, forceUntested: false, masterOn: true));
-            Assert.Equal(force ? TaxEngineMode.Engine : TaxEngineMode.Blocked, TaxEngineGuardLogic.Decide("1.6.5f1", TaxEngineGuardLogic.KnownGameVersions, structureOk: true, forceUntested: force, masterOn: true));
-            Assert.Equal(force ? TaxEngineMode.Engine : TaxEngineMode.Blocked, TaxEngineGuardLogic.Decide("1.6.5f1", Known, structureOk: true, forceUntested: force, masterOn: true));
+            Assert.Equal(TaxEngineMode.Blocked, TaxEngineGuardLogic.Decide("1.7.1f1", Known, structureOk: true, forceUntested: false, masterOn: true));
+            Assert.Equal(force ? TaxEngineMode.Engine : TaxEngineMode.Blocked, TaxEngineGuardLogic.Decide("1.7.1f1", TaxEngineGuardLogic.KnownGameVersions, structureOk: true, forceUntested: force, masterOn: true));
+            Assert.Equal(force ? TaxEngineMode.Engine : TaxEngineMode.Blocked, TaxEngineGuardLogic.Decide("1.7.1f1", Known, structureOk: true, forceUntested: force, masterOn: true));
         }
 
         [Theory]
@@ -98,21 +97,23 @@ namespace FiscalOverhaul.Tests
         }
 
         [Fact]
-        public void TheKnownList_HasTheVersionTheCopyCameFrom()
+        public void TheKnownList_Is1_7_0f1_TheDecember2026Update()
         {
-            Assert.Contains("1.6.0f1", TaxEngineGuardLogic.KnownGameVersions);
-            Assert.Contains("1.6.3f1", TaxEngineGuardLogic.KnownGameVersions);
-            Assert.DoesNotContain("1.6.5f1", TaxEngineGuardLogic.KnownGameVersions);
+            // 1.7.0f1's TaxSystem charge (PayTaxJob, OnUpdate, OnGameLoaded) is unchanged from 1.6.3f1's, so the engine runs
+            // on it without the untested warning; the happiness copy was re-synced to 1.7's CitizenHappinessSystem.
+            Assert.True(TaxEngineGuardLogic.IsKnownVersion("1.7.0f1", TaxEngineGuardLogic.KnownGameVersions));
+            Assert.Equal(TaxEngineMode.Engine, TaxEngineGuardLogic.Decide("1.7.0f1", TaxEngineGuardLogic.KnownGameVersions, structureOk: true, forceUntested: false, masterOn: true));
+            Assert.False(TaxEngineGuardLogic.IsKnownVersion("1.7.0f2", TaxEngineGuardLogic.KnownGameVersions));
+            Assert.False(TaxEngineGuardLogic.IsKnownVersion("1.7.1f1", TaxEngineGuardLogic.KnownGameVersions));
         }
 
         [Fact]
-        public void TheKnownList_Has1_6_4f1_TheNovember2026Update()
+        public void TheKnownList_DropsThe1_6Versions_ThisBuildCannotLoadOn()
         {
-            // 1.6.4f1's TaxSystem, CitizenHappinessSystem, HouseholdFindPropertySystem and the PropertyUtils parts the
-            // copies use are unchanged from 1.6.3f1, so the engine runs on it without the untested warning.
-            Assert.True(TaxEngineGuardLogic.IsKnownVersion("1.6.4f1", TaxEngineGuardLogic.KnownGameVersions));
-            Assert.Equal(TaxEngineMode.Engine, TaxEngineGuardLogic.Decide("1.6.4f1", TaxEngineGuardLogic.KnownGameVersions, structureOk: true, forceUntested: false, masterOn: true));
-            Assert.False(TaxEngineGuardLogic.IsKnownVersion("1.6.4f2", TaxEngineGuardLogic.KnownGameVersions));
+            // Built against 1.7's Game.dll (overlay districts, leisure data), so a 1.6 game can't load it.
+            Assert.DoesNotContain("1.6.0f1", TaxEngineGuardLogic.KnownGameVersions);
+            Assert.DoesNotContain("1.6.3f1", TaxEngineGuardLogic.KnownGameVersions);
+            Assert.DoesNotContain("1.6.4f1", TaxEngineGuardLogic.KnownGameVersions);
         }
 
         [Fact]

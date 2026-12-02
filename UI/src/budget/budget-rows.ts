@@ -28,7 +28,7 @@ export function subItemLocaleId(sourceId: string): string {
  * The item's sources that get a child row: all of them for Entire City; in a district view only the sources a district
  * records (budget-district DISTRICT_*_SOURCES), the same rule that hides city-only items.
  */
-export function visibleSources(item: BudgetItemLike, kind: BudgetKind, inDistrict: boolean): { id: string; index: number }[] {
+export function visibleSources(item: BudgetItemLike, kind: BudgetKind, inDistrict: boolean): BudgetItemLike["sources"] {
   if (!inDistrict) return item.sources;
   const allowed = kind === "income" ? DISTRICT_INCOME_SOURCES : DISTRICT_EXPENSE_SOURCES;
   return item.sources.filter((s) => allowed.includes(s.index));
@@ -84,12 +84,16 @@ export function childRows(
   history: BudgetHistory | null | undefined
 ): ChildRow[] {
   const sources = visibleSources(item, kind, isDistrictView(history));
-  return sources.map((source, i) => ({
-    key: childKey(kind, item.id, source.id),
-    source,
-    color: childColor(item.color, i, sources.length),
-    value: rowValue({ ...item, sources: [source] }, values, history, kind),
-  }));
+  return sources
+    .map((source, i) => ({
+      key: childKey(kind, item.id, source.id),
+      source,
+      color: childColor(item.color, i, sources.length),
+      value: rowValue({ ...item, sources: [source] }, values, history, kind),
+    }))
+    // As vanilla's breakdown (game version 1.7.0f1): a hideWhenZero source (the leisure fee and upkeep) is left out
+    // while its value is 0. The others keep their colours, so they still match buildSourceSeries.
+    .filter((row) => !(row.source.hideWhenZero && row.value === 0));
 }
 
 /**

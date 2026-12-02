@@ -183,9 +183,13 @@ Mod.log carries the version, the structure result and every decision change (`Ta
 
 **A new game version**: compare vanilla `TaxSystem` (PayTaxJob, OnUpdate, OnGameLoaded) with the copy, update the
 copy and its headers, then add the version to `KnownGameVersions`; do the same for the effect systems' copies
-([tax-engine-effects.md](tax-engine-effects.md)). The known list is `1.6.0f1`, `1.6.3f1` (the copies' source) and `1.6.4f1`
-(its TaxSystem, CitizenHappinessSystem, HouseholdFindPropertySystem and the PropertyUtils parts the copies use are
-identical to 1.6.3f1's); any other version stays blocked unless forced. The quickest comparison is a whole-assembly
+([tax-engine-effects.md](tax-engine-effects.md)). The known list is `1.7.0f1` only: its TaxSystem charge (PayTaxJob,
+OnUpdate, OnGameLoaded), HouseholdFindPropertySystem and the PropertyUtils parts the copies use are identical to
+1.6.3f1's (the copies' source); CitizenHappinessSystem changed (the leisure rework) and its copy was re-synced. The build
+is compiled against 1.7's Game.dll (overlay districts, leisure data), so it can't load on 1.6 and the 1.6 versions left
+the list. Any other version stays blocked unless forced. Besides the copies, check every vanilla API the mod calls: 1.7
+changed `TaxSystem.GetModifiedTaxRate`/`GetModifiedCommercialTaxRate` (the district and the overlay district, not one
+entity), and only the compile check against the new Game.dll caught it. The quickest comparison is a whole-assembly
 decompile of each version (`ilspycmd -p`) and `diff -rq` between them: only the changed files need reading.
 
 `Setting.EnableSimulationChanges` (default on, `FeatureGates.SimulationChangesDefault`) and
@@ -242,4 +246,4 @@ every district's).
 - Check in game that no density tax and no override match vanilla's monthly tax income exactly, that density +10
   raises the zone's tax income by about the Taxation tab's estimate, and that a negative density tax shows a subsidies
   row.
-- Confirm in Mod.log that `Game.Version.current.shortVersion` reads `1.6.3f1` (the known-list format).
+- Confirm in Mod.log that `Game.Version.current.shortVersion` reads `1.7.0f1` (the known-list format).

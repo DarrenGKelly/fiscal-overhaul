@@ -199,6 +199,7 @@ namespace FiscalOverhaul
                         m_ResourcePrefabs = m_ResourceSystem.GetPrefabs(),
                         m_EconomyParameterData = m_EconomyParameterQuery.GetSingleton<EconomyParameterData>(),
                         m_CityModifiers = EntityManager.GetBuffer<CityModifier>(m_CitySystem.City, true),
+                        m_Overlay = OverlayDistrictContext.Create(this),
                         m_Overrides = overrideMap,
                         m_Groups = groups,
                     };
@@ -237,6 +238,7 @@ namespace FiscalOverhaul
             [ReadOnly] public ResourcePrefabs m_ResourcePrefabs;
             [ReadOnly] public EconomyParameterData m_EconomyParameterData;
             [ReadOnly] public DynamicBuffer<CityModifier> m_CityModifiers;
+            public OverlayDistrictContext m_Overlay;
             [ReadOnly] public NativeHashMap<ServiceDistrictKey, int> m_Overrides;
             public NativeHashMap<ServiceDistrictKey, float> m_Groups;
 
@@ -254,7 +256,7 @@ namespace FiscalOverhaul
                     if (!m_ServiceObjectDatas.TryGetComponent(prefab, out ServiceObjectData serviceObject)) continue;
                     bool inactive = hasBuilding && BuildingUtils.CheckOption(buildings[i], BuildingOption.Inactive);
                     int cost = ServiceUpkeepCost.MoneyFullCost(entity, prefab, inactive, scratch, ref m_ServiceUpkeepDatas, ref m_InstalledUpgrades,
-                        ref m_Prefabs, ref m_ServiceUsages, ref m_Employees, ref m_ResourceDatas, m_ResourcePrefabs, m_EconomyParameterData, m_CityModifiers);
+                        ref m_Prefabs, ref m_ServiceUsages, ref m_Employees, ref m_ResourceDatas, m_ResourcePrefabs, m_EconomyParameterData, m_CityModifiers, in m_Overlay);
                     if (cost == 0) continue;
                     Entity service = serviceObject.m_Service;
                     Entity district = ServiceUpkeepCost.DistrictOf(entity, ref m_CurrentDistricts, ref m_Owners);

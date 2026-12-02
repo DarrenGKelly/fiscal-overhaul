@@ -98,19 +98,25 @@ namespace FiscalOverhaul
             }
         }
 
-        /// <summary>The length of CitizenHappinessSystem.m_HappinessFactors the copy was taken against (26 factors × 16 frames).</summary>
-        public const int kHappinessFactorCount = 416;
+        /// <summary>The length of CitizenHappinessSystem.m_HappinessFactors the copy was taken against (27 factors × 16 frames, game version 1.7.0f1; 26 × 16 before).</summary>
+        public const int kHappinessFactorCount = 432;
+
+        /// <summary>The length of CitizenHappinessSystem.m_LeisureEffectByQuality (16 leisure qualities × 16 frames, game version 1.7.0f1).</summary>
+        public const int kLeisureEffectCount = 256;
 
         /// <summary>
-        /// Whether vanilla CitizenHappinessSystem has the private factor array and job handle <see cref="TaxHappinessSystem"/>
-        /// writes, and the factor count its copy assumes. On success <paramref name="factors"/> is vanilla's array (the
-        /// same buffer) and <paramref name="lastDeps"/> the field of its last job handle; <paramref name="problem"/>
-        /// names the first mismatch.
+        /// Whether vanilla CitizenHappinessSystem has the private factor array, leisure-quality array and job handles
+        /// <see cref="TaxHappinessSystem"/> writes, and the counts its copy assumes. On success <paramref name="factors"/>
+        /// and <paramref name="leisureEffects"/> are vanilla's arrays (the same buffers), <paramref name="lastDeps"/> the
+        /// field of its last job handle and <paramref name="leisureReaders"/> the field of the leisure array's readers
+        /// (game version 1.7.0f1); <paramref name="problem"/> names the first mismatch.
         /// </summary>
-        public static bool HappinessStructureOk(CitizenHappinessSystem system, out NativeArray<int4> factors, out FieldInfo lastDeps, out string problem)
+        public static bool HappinessStructureOk(CitizenHappinessSystem system, out NativeArray<int4> factors, out FieldInfo lastDeps, out NativeArray<int3> leisureEffects, out FieldInfo leisureReaders, out string problem)
         {
             factors = default;
             lastDeps = null;
+            leisureEffects = default;
+            leisureReaders = null;
             problem = null;
             try
             {
@@ -134,8 +140,28 @@ namespace FiscalOverhaul
                     problem = $"CitizenHappinessSystem.m_HappinessFactors has length {(array.IsCreated ? array.Length : -1)}, expected {kHappinessFactorCount}";
                     return false;
                 }
+                FieldInfo leisureField = type.GetField("m_LeisureEffectByQuality", flags);
+                if (leisureField == null || leisureField.FieldType != typeof(NativeArray<int3>))
+                {
+                    problem = "CitizenHappinessSystem.m_LeisureEffectByQuality is missing or not NativeArray<int3>";
+                    return false;
+                }
+                FieldInfo readersField = type.GetField("m_LeisureEffectReaders", flags);
+                if (readersField == null || readersField.FieldType != typeof(Unity.Jobs.JobHandle))
+                {
+                    problem = "CitizenHappinessSystem.m_LeisureEffectReaders is missing or not JobHandle";
+                    return false;
+                }
+                var leisure = (NativeArray<int3>)leisureField.GetValue(system);
+                if (!leisure.IsCreated || leisure.Length != kLeisureEffectCount)
+                {
+                    problem = $"CitizenHappinessSystem.m_LeisureEffectByQuality has length {(leisure.IsCreated ? leisure.Length : -1)}, expected {kLeisureEffectCount}";
+                    return false;
+                }
                 factors = array;
                 lastDeps = depsField;
+                leisureEffects = leisure;
+                leisureReaders = readersField;
                 return true;
             }
             catch (Exception e)
