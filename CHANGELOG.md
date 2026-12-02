@@ -7,6 +7,8 @@ The version lives in `UI/mod.json` and `Mod/Properties/PublishConfiguration.xml`
 
 ## [Unreleased]
 
+## [1.3.2] - 2026-12-02
+
 ### Changed
 
 - **Game version 1.7.0f1** (the Park Adventures free update): rebuilt and checked against the December 2026 update.
@@ -123,7 +125,8 @@ First public release, for Cities: Skylines II 1.6.x.
 - **Options:** Enable budget chart (on by default) and Enable density taxes (BETA, off by default); turning one off restores
   the vanilla tab, and Reset density tax offsets.
 
-[Unreleased]: https://github.com/DarrenGKelly/fiscal-overhaul/compare/v1.3.1...HEAD
+[Unreleased]: https://github.com/DarrenGKelly/fiscal-overhaul/compare/v1.3.2...HEAD
+[1.3.2]: https://github.com/DarrenGKelly/fiscal-overhaul/compare/v1.3.1...v1.3.2
 [1.3.1]: https://github.com/DarrenGKelly/fiscal-overhaul/compare/v1.3.0...v1.3.1
 [1.3.0]: https://github.com/DarrenGKelly/fiscal-overhaul/compare/v1.2.0...v1.3.0
 [1.2.0]: https://github.com/DarrenGKelly/fiscal-overhaul/compare/v1.1.0...v1.2.0
