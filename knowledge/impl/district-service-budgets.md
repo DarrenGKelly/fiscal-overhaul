@@ -38,7 +38,10 @@ Two places, both reading the `ServiceBudgetData` singleton buffer (service prefa
   `Updated` (a slider moved), otherwise only `Created` / `Updated` buildings.
 - **Upkeep.** `CityServiceBudgetSystem` (ModificationEnd, every frame) collects per service `m_BaseCost` (network
   upkeep) and per resource `m_FullCost` (each building's upkeep at 100%, rounded per building; money includes wages and
-  the base-upkeep city modifier, a tenth while inactive), then the expense array's Service Upkeep entry is
+  the base-upkeep city modifier and, since game version 1.7.0f1, an overlay (park) district's maintenance and staff
+  budgets and modifiers (`OverlayDistrictUtils.ApplyBudget`/`ApplyModifier`, which `ServiceUpkeepCost.MoneyFullCost`
+  and `DistrictBudgetSystem`'s upkeep weights apply the same way), a tenth while inactive), then the expense array's
+  Service Upkeep entry is
   `Σ services (m_BaseCost + Σ non-money m_FullCost + round(money m_FullCost × % / 100))`.
   `BudgetApplySystem` charges that array (`GetExpenseArray`) and the Budget tab shows it.
   (`CityServiceUpkeepSystem` also reads the % for material consumption; not changed here.)

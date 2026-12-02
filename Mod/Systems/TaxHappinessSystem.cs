@@ -40,8 +40,11 @@ namespace FiscalOverhaul
     ///
     /// Copied from Game.Simulation.CitizenHappinessSystem, game version 1.6.3f1: CitizenHappinessJob (:74-750),
     /// HappinessFactorJob (:758-798), GetFactorIndex (:997-1000), the static GetHappinessFactor (:1008-1021),
-    /// GetTriggerTypeForHappinessFactor (:1939-1999), OnCreate (:1023-1066) and OnUpdate (:1843-1937). Changes are marked
-    /// CHANGED or ADDED; the debug distribution (vanilla's DebugWatchDistribution) is left out.
+    /// GetTriggerTypeForHappinessFactor (:1939-1999), OnCreate (:1023-1066) and OnUpdate (:1843-1937). Re-synced with game
+    /// version 1.7.0f1's leisure rework: the Leisure chunk check and GetLeisureCounter/SetLeisureCounter, the leisure
+    /// wellbeing curve (LeisureConfigData), the per-quality leisure effect (written to vanilla's m_LeisureEffectByQuality,
+    /// after its m_LeisureEffectReaders), the ParkPride factor (27 factors) and overlay-district wellbeing modifiers.
+    /// Changes are marked CHANGED or ADDED; the debug distribution (vanilla's DebugWatchDistribution) is left out.
     /// </summary>
     public partial class TaxHappinessSystem : GameSystemBase
     {

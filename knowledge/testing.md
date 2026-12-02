@@ -78,7 +78,8 @@ below the same way every time, and leaves step 5, judging, to you:
 - **The points** are client offsets in a 2560x1440 window, in one table in `tools/game-run-common.ps1`, each marked
   `measured` (clicked in a run) or `derived` (read off a reference shot). `-Point Name=x,y` corrects one for a run;
   a corrected point goes back into the table.
-  The Economy tabs sit in the order Budget, Taxation, Services, Production, Loans ([UI/src/economy/tab-order.ts](../UI/src/economy/tab-order.ts)), so `TaxationTab` is the 2nd slot (x 1008) and `ServicesTab` the 3rd (x 1280).
+  The Economy tabs sit in the order Budget, Taxation, Services, Production, (Recreation, with the Park Adventures DLC,
+  game version 1.7.0f1), Loans ([UI/src/economy/tab-order.ts](../UI/src/economy/tab-order.ts)), so `TaxationTab` is the 2nd slot (x 1008) and `ServicesTab` the 3rd (x 1280).
 
 The manual sequence (steps 1 to 6 and [the commands below](#on-windows-without-computer-use)) is the reference for
 what the script does, and the way to work when it fails.

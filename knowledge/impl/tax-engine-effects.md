@@ -64,27 +64,33 @@ The tax happiness factor (a user decision) follows each citizen's own rate, so a
 effect (unhappy households move out through vanilla `HouseholdBehaviorSystem`).
 
 Vanilla `CitizenHappinessSystem` computes each citizen's wellbeing every 16 frames (16 `UpdateFrame` groups) and keeps
-the city's happiness factors (`m_HappinessFactors`, 26 factors × 16 frames, saved by vanilla and read by the city info
-UI through `GetHappinessFactor`). Its tax bonus is `GetTaxBonuses(educationLevel, taxRates, …)`: the city's residential
+the city's happiness factors (`m_HappinessFactors`, 27 factors × 16 frames in game version 1.7.0f1, which added
+ParkPride; saved by vanilla and read by the city info UI through `GetHappinessFactor`) and, since 1.7.0f1, the leisure
+effect per leisure quality (`m_LeisureEffectByQuality`, 16 qualities × 16 frames, read by 1.7's leisure systems through
+`GetLeisureEffectByQualityPerGroup`, their readers registered in `m_LeisureEffectReaders`). Its tax bonus is `GetTaxBonuses(educationLevel, taxRates, …)`: the city's residential
 rate for the education level, `(10 - rate)`, the city's `TaxHappiness` modifier, times the level's (negative)
 `CitizenHappinessParameterData.m_Tax*Multiplier`.
 
 - `TaxHappinessSystem` (`Mod/Systems/`) is a copy of its update: `CitizenHappinessJob`, `HappinessFactorJob`, `OnCreate`
-  and `OnUpdate` and three private helpers (headers name each source range, game version 1.6.3f1; changes are marked
-  `CHANGED`/`ADDED`; vanilla's debug distribution is left out). The public static `Get*Bonuses` helpers are called, not
+  and `OnUpdate` and three private helpers (headers name each source range, game version 1.6.3f1, re-synced with
+  1.7.0f1's leisure rework: the leisure wellbeing curve, the leisure-quality queue, ParkPride, overlay-district
+  wellbeing; changes are marked `CHANGED`/`ADDED`; vanilla's debug distribution is left out). The public static `Get*Bonuses` helpers are called, not
   copied. `UpdateBefore<…, CitizenHappinessSystem>` with its interval (16), so it inherits its offset.
 - **The one change**: the tax bonus is at the citizen's **home rate**, `TaxRateResolver.ResidentRate` for their
   education level and their household's `PropertyRenter.m_Property`. When that equals the vanilla rate (no override
   for the level, no density tax, or no home) the job calls vanilla's own `GetTaxBonuses`, so city values are exactly
   vanilla; otherwise `TaxHappinessMath.Bonus` (`Mod/Logic/`, tested: a port of `GetTaxBonuses` with the rate and
   modifier passed in).
-- Vanilla stays the **data store**: the copy writes vanilla's private `m_HappinessFactors` (read by reflection once) and
-  sets vanilla's private `m_LastDeps` to its own handle each update, so `GetHappinessFactor` waits for it. Its first job
-  also waits on vanilla's last handle (the switch-over update).
+- Vanilla stays the **data store**: the copy writes vanilla's private `m_HappinessFactors` and `m_LeisureEffectByQuality`
+  (read by reflection once) and sets vanilla's private `m_LastDeps` to its own handle each update, so
+  `GetHappinessFactor` and `GetLeisureEffectByQualityPerGroup` wait for it. Its first job also waits on vanilla's last
+  handle (the switch-over update), and its factor job on vanilla's `m_LeisureEffectReaders`, which it then clears, as
+  vanilla does. Without this the leisure systems would read a stale array while the copy runs.
 - **When it runs**: exactly while the tax engine charges, `TaxEngineGuardLogic.RunsHappiness(engineMode, structureOk,
   foreignDisabled)` (tested). While it runs `CitizenHappinessSystem.Enabled = false`; anything else turns it back on,
   live (every update, and `Mod.ApplyFeatureSwitches` after the engine's `ApplyMode`). The structure check
-  (`TaxEngineGuard.HappinessStructureOk`) confirms the two private fields' types and the array's length (416); if
+  (`TaxEngineGuard.HappinessStructureOk`) confirms the four private fields' types and the arrays' lengths (432 and 256,
+  game version 1.7.0f1; a 1.6 build expected 416, so on 1.7 it fell back to vanilla); if
   vanilla was already disabled by someone else, it backs off for the session. Mod.log: `TaxHappiness: structure …` once
   and `TaxHappiness: running|vanilla (…)` on each change.
 

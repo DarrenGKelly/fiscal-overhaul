@@ -195,7 +195,9 @@ the list; `districtLabel`). The pure logic is `district/district-select.ts` and 
   (`income:<itemId>:<sourceId>`, from `history.income[source.index]`; `buildSourceSeries`). Child colours are the
   parent's shaded lighter/darker (`childColor`), distinct from it and each other. A single-source category gets no
   arrow (`EXPAND_SINGLE_SOURCE`, provisional); totals and the balance never do. A district view hides city-only
-  sources, the `isCityOnlyItem` rule per source. The expanded set persists like the checked set; expanding plays
+  sources, the `isCityOnlyItem` rule per source. A source vanilla marks `hideWhenZero` (game version 1.7.0f1: the
+  leisure fee and the leisure district upkeep) has no row while its value is 0, as in vanilla's breakdown; the other
+  rows keep their colours. The expanded set persists like the checked set; expanding plays
   `expand-panel`. Hovering a child row pops out its category's detail.
 - **Service rows** (`UI/src/budget/service-rows.ts`): the expense item holding Service Upkeep (a single source, so no
   source rows) expands into one row per service in `history.services`, labelled with vanilla's Services tab name
