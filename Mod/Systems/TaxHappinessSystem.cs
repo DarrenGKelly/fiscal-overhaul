@@ -45,6 +45,16 @@ namespace FiscalOverhaul
     /// </summary>
     public partial class TaxHappinessSystem : GameSystemBase
     {
+        // Copied from CitizenHappinessSystem.LeisureQualityItem (game version 1.7.0f1), which is private.
+        private struct LeisureQualityItem
+        {
+            public int m_Quality;
+
+            public int3 m_Value;
+
+            public uint m_UpdateFrame;
+        }
+
         // Copied from CitizenHappinessSystem.FactorItem (:65-72), which is private.
         private struct FactorItem
         {
@@ -61,6 +71,9 @@ namespace FiscalOverhaul
         private struct CitizenHappinessJob : IJobChunk
         {
             public ComponentTypeHandle<Citizen> m_CitizenType;
+
+            [ReadOnly]
+            public ComponentTypeHandle<Leisure> m_LeisureType;
 
             [ReadOnly]
             public EntityTypeHandle m_EntityType;
@@ -100,6 +113,9 @@ namespace FiscalOverhaul
 
             [ReadOnly]
             public ComponentLookup<CurrentDistrict> m_CurrentDistrictData;
+
+            [ReadOnly]
+            public ComponentLookup<CurrentOverlayDistrict> m_CurrentOverlayDistrictData;
 
             [ReadOnly]
             public BufferLookup<Game.Net.ServiceCoverage> m_ServiceCoverages;
@@ -195,6 +211,9 @@ namespace FiscalOverhaul
             public LeisureParametersData m_LeisureParameters;
 
             [ReadOnly]
+            public LeisureConfigData m_LeisureConfig;
+
+            [ReadOnly]
             public TimeSettingsData m_TimeSettings;
 
             [ReadOnly]
@@ -212,6 +231,8 @@ namespace FiscalOverhaul
             public uint m_RawUpdateFrame;
 
             public NativeQueue<FactorItem>.ParallelWriter m_FactorQueue;
+
+            public NativeQueue<LeisureQualityItem>.ParallelWriter m_LeisureQualityQueue;
 
             public uint m_SimulationFrame;
 
@@ -238,6 +259,7 @@ namespace FiscalOverhaul
                 bool isLocked6 = m_Locked.HasEnabledComponent(policeServicePrefab);
                 chunk.GetNativeArray(m_EntityType);
                 NativeArray<Citizen> nativeArray = chunk.GetNativeArray(ref m_CitizenType);
+                bool hasLeisure = chunk.Has(ref m_LeisureType);
                 NativeArray<HouseholdMember> nativeArray2 = chunk.GetNativeArray(ref m_HouseholdMemberType);
                 NativeArray<CrimeVictim> nativeArray3 = chunk.GetNativeArray(ref m_CrimeVictimType);
                 NativeArray<Criminal> nativeArray4 = chunk.GetNativeArray(ref m_CriminalType);
@@ -268,6 +290,10 @@ namespace FiscalOverhaul
                 int4 value17 = default;
                 int4 value18 = default;
                 int4 value19 = default;
+                FixedList512Bytes<int3> leisureByQuality = new FixedList512Bytes<int3>
+                {
+                    Length = kLeisureQualityCount
+                };
                 int4 value20 = default;
                 int4 value21 = default;
                 int4 value22 = default;
@@ -275,6 +301,7 @@ namespace FiscalOverhaul
                 int4 value24 = default;
                 int4 value25 = default;
                 int4 value26 = default;
+                int4 valueParkPride = default;
                 Unity.Mathematics.Random random = m_RandomSeed.GetRandom(unfilteredChunkIndex);
                 int num = 0;
                 int num2 = 0;
@@ -292,7 +319,8 @@ namespace FiscalOverhaul
                         continue;
                     }
                     Entity entity = Entity.Null;
-                    Entity entity2 = Entity.Null;
+                    CurrentDistrict currentDistrict = default;
+                    CurrentOverlayDistrict currentOverlayDistrict = default;
                     bool flag = false;
                     bool flag2 = false;
                     float3 float5 = default;
@@ -302,7 +330,11 @@ namespace FiscalOverhaul
                         entity = componentData.m_Property;
                         if (m_CurrentDistrictData.HasComponent(entity))
                         {
-                            entity2 = m_CurrentDistrictData[entity].m_District;
+                            currentDistrict = m_CurrentDistrictData[entity];
+                        }
+                        if (m_CurrentOverlayDistrictData.HasComponent(entity))
+                        {
+                            currentOverlayDistrict = m_CurrentOverlayDistrictData[entity];
                         }
                     }
                     DynamicBuffer<HouseholdCitizen> householdCitizens = m_HouseholdCitizens[household];
@@ -498,16 +530,21 @@ namespace FiscalOverhaul
                         }
                     }
                     bool flag3 = (citizen.m_State & CitizenFlags.Tourist) != 0;
-                    if (random.NextInt(0, 100) < (flag3 ? m_LeisureParameters.m_ChanceTouristDecreaseLeisureCounter : m_LeisureParameters.m_ChanceCitizenDecreaseLeisureCounter))
+                    int leisureCounter = citizen.GetLeisureCounter();
+                    if (!hasLeisure && leisureCounter > 0 && random.NextInt(0, 10000) < (flag3 ? m_LeisureParameters.m_ChanceTouristDecreaseLeisureCounter : m_LeisureParameters.m_ChanceCitizenDecreaseLeisureCounter))
                     {
-                        citizen.m_LeisureCounter = (byte)math.min(255, math.max(0, citizen.m_LeisureCounter - m_LeisureParameters.m_AmountLeisureCounterDecrease));
+                        citizen.SetLeisureCounter(leisureCounter - m_LeisureParameters.m_AmountLeisureCounterDecrease);
                     }
                     citizen.m_PenaltyCounter = (byte)math.max(0, citizen.m_PenaltyCounter - 1);
-                    int2 leisureBonuses = GetLeisureBonuses(citizen);
+                    int2 leisureBonuses = GetLeisureBonuses(citizen, m_LeisureConfig.m_LeisureWellbeingCurve);
                     value19.x += leisureBonuses.x + leisureBonuses.y;
                     value19.z += leisureBonuses.x;
                     value19.w += leisureBonuses.y;
                     value19.y++;
+                    if ((citizen.m_State & (CitizenFlags.Tourist | CitizenFlags.Commuter)) == 0)
+                    {
+                        leisureByQuality[citizen.GetLeisureQuality()] += new int3(1, leisureBonuses.y, citizen.GetLeisureCounter());
+                    }
                     if (!flag3)
                     {
                         // CHANGED (the one change): the tax bonus is at the rate the citizen's home is charged, the vanilla
@@ -530,6 +567,11 @@ namespace FiscalOverhaul
                     value20.z += int25.x;
                     value20.w += int25.y;
                     value20.y++;
+                    int2 parkPrideBonuses = (flag3 ? default(int2) : GetParkPrideBonuses(cityModifiers));
+                    valueParkPride.x += parkPrideBonuses.x + parkPrideBonuses.y;
+                    valueParkPride.z += parkPrideBonuses.x;
+                    valueParkPride.w += parkPrideBonuses.y;
+                    valueParkPride.y++;
                     int2 sicknessBonuses = GetSicknessBonuses(nativeArray7.Length != 0, ref citizen, in m_CitizenHappinessParameters);
                     value7.x += sicknessBonuses.x + sicknessBonuses.y;
                     value7.z += sicknessBonuses.x;
@@ -544,17 +586,13 @@ namespace FiscalOverhaul
                     value23.x += num5;
                     value23.w += num5;
                     value23.y++;
-                    int num6 = math.max(0, 50 + num5 + deathPenalty.y + int5.y + int8.y + int9.y + int14.y + int15.y + int17.y + int10.y + leisureBonuses.y + int6.y + int16.y + int13.y + int18.y + int19.y + int20.y + int22.y + int21.y + int23.y + int7.y + int24.y + int25.y + int26.y + int27.y);
+                    int num6 = math.max(0, 50 + num5 + deathPenalty.y + int5.y + int8.y + int9.y + int14.y + int15.y + int17.y + int10.y + leisureBonuses.y + int6.y + int16.y + int13.y + int18.y + int19.y + int20.y + int22.y + int21.y + int23.y + int7.y + int24.y + int25.y + int26.y + int27.y + parkPrideBonuses.y);
                     int num7 = 50 + int10.x + sicknessBonuses.x + deathPenalty.x + int6.x + int11.x + int12.x + int8.x + int14.x + int17.x + int16.x + int18.x + int7.x + int24.x + int26.x + int27.x;
                     num7 += math.select(0, 1, (citizen.m_State & CitizenFlags.BicycleUser) != 0);
                     float wellbeing = num6;
                     float health = num7;
                     GetLocalEffectBonuses(ref wellbeing, ref health, ref m_LocalEffectData, flag2, float5);
-                    if (m_DistrictModifiers.HasBuffer(entity2))
-                    {
-                        DynamicBuffer<DistrictModifier> modifiers = m_DistrictModifiers[entity2];
-                        AreaUtils.ApplyModifier(ref wellbeing, modifiers, DistrictModifierType.Wellbeing);
-                    }
+                    AreaUtils.ApplyModifier(ref wellbeing, currentDistrict, currentOverlayDistrict, m_DistrictModifiers, DistrictModifierType.Wellbeing);
                     num6 = Mathf.RoundToInt(wellbeing);
                     num7 = Mathf.RoundToInt(health);
                     int num8 = ((random.NextInt(100) > 50 + citizen.m_WellBeing - num6) ? 1 : (-1));
@@ -686,6 +724,18 @@ namespace FiscalOverhaul
                     m_UpdateFrame = m_RawUpdateFrame,
                     m_Value = value19
                 });
+                for (int j = 0; j < kLeisureQualityCount; j++)
+                {
+                    if (leisureByQuality[j].x != 0)
+                    {
+                        m_LeisureQualityQueue.Enqueue(new LeisureQualityItem
+                        {
+                            m_Quality = j,
+                            m_Value = leisureByQuality[j],
+                            m_UpdateFrame = m_RawUpdateFrame
+                        });
+                    }
+                }
                 m_FactorQueue.Enqueue(new FactorItem
                 {
                     m_Factor = HappinessFactor.Tax,
@@ -728,6 +778,12 @@ namespace FiscalOverhaul
                     m_UpdateFrame = m_RawUpdateFrame,
                     m_Value = value26
                 });
+                m_FactorQueue.Enqueue(new FactorItem
+                {
+                    m_Factor = HappinessFactor.ParkPride,
+                    m_UpdateFrame = m_RawUpdateFrame,
+                    m_Value = valueParkPride
+                });
                 m_StatisticsEventQueue.Enqueue(new StatisticsEvent
                 {
                     m_Statistic = StatisticType.WellbeingLevel,
@@ -750,6 +806,10 @@ namespace FiscalOverhaul
 
             public NativeQueue<FactorItem> m_FactorQueue;
 
+            public NativeQueue<LeisureQualityItem> m_LeisureQualityQueue;
+
+            public NativeArray<int3> m_LeisureEffectByQuality;
+
             public NativeQueue<TriggerAction> m_TriggerActionQueue;
 
             public uint m_RawUpdateFrame;
@@ -764,7 +824,7 @@ namespace FiscalOverhaul
 
             public void Execute()
             {
-                for (int i = 0; i < 26; i++)
+                for (int i = 0; i < kFactorCount; i++)
                 {
                     m_HappinessFactors[GetFactorIndex((HappinessFactor)i, m_RawUpdateFrame)] = default;
                 }
@@ -777,18 +837,36 @@ namespace FiscalOverhaul
                     }
                     m_HappinessFactors[GetFactorIndex(item.m_Factor, item.m_UpdateFrame)] += item.m_Value;
                 }
-                DynamicBuffer<HappinessFactorParameterData> parameters = m_Parameters[m_ParameterEntity];
-                for (int j = 0; j < 26; j++)
+                for (int j = 0; j < kLeisureQualityCount; j++)
                 {
-                    m_TriggerActionQueue.Enqueue(new TriggerAction(GetTriggerTypeForHappinessFactor((HappinessFactor)j), Entity.Null, GetHappinessFactor((HappinessFactor)j, m_HappinessFactors, parameters, ref m_Locked).x));
+                    m_LeisureEffectByQuality[GetLeisureQualityIndex(j, m_RawUpdateFrame)] = default;
+                }
+                LeisureQualityItem item2;
+                while (m_LeisureQualityQueue.TryDequeue(out item2))
+                {
+                    m_LeisureEffectByQuality[GetLeisureQualityIndex(item2.m_Quality, item2.m_UpdateFrame)] += item2.m_Value;
+                }
+                DynamicBuffer<HappinessFactorParameterData> parameters = m_Parameters[m_ParameterEntity];
+                for (int k = 0; k < kFactorCount; k++)
+                {
+                    m_TriggerActionQueue.Enqueue(new TriggerAction(GetTriggerTypeForHappinessFactor((HappinessFactor)k), Entity.Null, GetHappinessFactor((HappinessFactor)k, m_HappinessFactors, parameters, ref m_Locked).x));
                 }
             }
         }
 
         // Copied from CitizenHappinessSystem (:997-1000, :1008-1021, :1939-1999), game version 1.6.3f1: private there.
+        // The factor count (HappinessFactor.Count: 27 in game version 1.7.0f1, which added ParkPride).
+        private const int kFactorCount = (int)HappinessFactor.Count;
+
         private static int GetFactorIndex(HappinessFactor factor, uint updateFrame)
         {
-            return (int)factor + (int)(26 * updateFrame);
+            return (int)factor + (int)(kFactorCount * updateFrame);
+        }
+
+        // Copied from CitizenHappinessSystem.GetLeisureQualityIndex (game version 1.7.0f1), which is private.
+        private static int GetLeisureQualityIndex(int quality, uint updateFrame)
+        {
+            return quality + (int)(kLeisureQualityCount * updateFrame);
         }
 
         private static float3 GetHappinessFactor(HappinessFactor factor, NativeArray<int4> happinessFactors, DynamicBuffer<HappinessFactorParameterData> parameters, ref ComponentLookup<Locked> locked)
@@ -862,6 +940,8 @@ namespace FiscalOverhaul
                 return TriggerType.WaterFeeHappinessFactor;
             case HappinessFactor.Unemployment:
                 return TriggerType.CitizenUnemployedHappinessFactor;
+            case HappinessFactor.ParkPride:
+                return TriggerType.ParkPrideHappinessFactor;
             default:
                 UnityEngine.Debug.LogError($"Unknown trigger type for happiness factor: {factor}");
                 return TriggerType.NewNotification;
@@ -869,6 +949,7 @@ namespace FiscalOverhaul
         }
 
         private NativeQueue<FactorItem> m_FactorQueue;
+        private NativeQueue<LeisureQualityItem> m_LeisureQualityQueue;
         private EntityQuery m_CitizenQuery;
         private EntityQuery m_HappinessFactorParameterQuery;
         private SimulationSystem m_SimulationSystem;
@@ -893,6 +974,7 @@ namespace FiscalOverhaul
         private EntityQuery m_TimeSettingQuery;
         private EntityQuery m_TimeDataQuery;
         private EntityQuery m_LeisureParameterQuery;
+        private EntityQuery m_LeisureConfigQuery;
         private EntityQuery m_FeeParameterQuery;
 
         // ADDED: vanilla's system, whose factor array this writes, and the tax engine, whose decision this follows.
@@ -900,6 +982,8 @@ namespace FiscalOverhaul
         private TaxEngineSystem m_TaxEngine;
         private NativeArray<int4> m_HappinessFactors;
         private FieldInfo m_LastDepsField;
+        private NativeArray<int3> m_LeisureEffectByQuality;
+        private FieldInfo m_LeisureReadersField;
         private bool m_StructureOk;
         private bool m_Ready;
         private bool m_WeDisabledVanilla;
@@ -935,6 +1019,7 @@ namespace FiscalOverhaul
             m_EconomyParameterQuery = GetEntityQuery(ComponentType.ReadOnly<EconomyParameterData>()); // ADDED
             m_CityStatisticsSystem = World.GetOrCreateSystemManaged<CityStatisticsSystem>();
             m_FactorQueue = new NativeQueue<FactorItem>(Allocator.Persistent);
+            m_LeisureQualityQueue = new NativeQueue<LeisureQualityItem>(Allocator.Persistent);
             m_HealthcareParameterQuery = GetEntityQuery(ComponentType.ReadOnly<HealthcareParameterData>());
             m_ParkParameterQuery = GetEntityQuery(ComponentType.ReadOnly<ParkParameterData>());
             m_EducationParameterQuery = GetEntityQuery(ComponentType.ReadOnly<EducationParameterData>());
@@ -960,16 +1045,17 @@ namespace FiscalOverhaul
             m_TimeDataQuery = GetEntityQuery(ComponentType.ReadOnly<TimeData>());
             m_HappinessFactorParameterQuery = GetEntityQuery(ComponentType.ReadOnly<HappinessFactorParameterData>());
             m_LeisureParameterQuery = GetEntityQuery(new EntityQueryDesc { All = new[] { ComponentType.ReadOnly<LeisureParametersData>() }, Options = EntityQueryOptions.IncludeSystems });
+            m_LeisureConfigQuery = GetEntityQuery(new EntityQueryDesc { All = new[] { ComponentType.ReadOnly<LeisureConfigData>() }, Options = EntityQueryOptions.IncludeSystems });
             m_FeeParameterQuery = GetEntityQuery(new EntityQueryDesc { All = new[] { ComponentType.ReadOnly<ServiceFeeParameterData>() }, Options = EntityQueryOptions.IncludeSystems });
             RequireForUpdate(m_CitizenQuery);
             RequireForUpdate<ServiceFeeParameterData>();
             // ADDED: the tax engine's rate limits (TaxSystem.GetTaxParameterData).
             RequireForUpdate<TaxParameterData>();
 
-            // ADDED: vanilla's factor array and its last job handle, which this writes; the structure check.
+            // ADDED: vanilla's factor and leisure-quality arrays and their job handles, which this writes; the structure check.
             m_Vanilla = World.GetOrCreateSystemManaged<CitizenHappinessSystem>();
             m_TaxEngine = World.GetOrCreateSystemManaged<TaxEngineSystem>();
-            m_StructureOk = TaxEngineGuard.HappinessStructureOk(m_Vanilla, out m_HappinessFactors, out m_LastDepsField, out string problem);
+            m_StructureOk = TaxEngineGuard.HappinessStructureOk(m_Vanilla, out m_HappinessFactors, out m_LastDepsField, out m_LeisureEffectByQuality, out m_LeisureReadersField, out string problem);
             Mod.log.Info($"TaxHappiness: CitizenHappinessSystem structure {(m_StructureOk ? "ok" : "MISMATCH: " + problem)}");
         }
 
@@ -981,6 +1067,7 @@ namespace FiscalOverhaul
             m_WeDisabledVanilla = false;
             Dependency.Complete();
             m_FactorQueue.Dispose();
+            m_LeisureQualityQueue.Dispose();
             base.OnDestroy();
         }
 
@@ -1050,6 +1137,7 @@ namespace FiscalOverhaul
             JobHandle jobHandle = new CitizenHappinessJob
             {
                 m_CitizenType = GetComponentTypeHandle<Citizen>(false),
+                m_LeisureType = GetComponentTypeHandle<Leisure>(true),
                 m_EntityType = GetEntityTypeHandle(),
                 m_HouseholdMemberType = GetComponentTypeHandle<HouseholdMember>(true),
                 m_CrimeVictimType = GetComponentTypeHandle<CrimeVictim>(true),
@@ -1065,6 +1153,7 @@ namespace FiscalOverhaul
                 m_ServiceCoverages = GetBufferLookup<Game.Net.ServiceCoverage>(true),
                 m_Transforms = GetComponentLookup<Game.Objects.Transform>(true),
                 m_CurrentDistrictData = GetComponentLookup<CurrentDistrict>(true),
+                m_CurrentOverlayDistrictData = GetComponentLookup<CurrentOverlayDistrict>(true),
                 m_Prefabs = GetComponentLookup<PrefabRef>(true),
                 m_WaterConsumers = GetComponentLookup<WaterConsumer>(true),
                 m_Garbages = GetComponentLookup<GarbageProducer>(true),
@@ -1093,6 +1182,7 @@ namespace FiscalOverhaul
                 m_PoliceParameters = m_PoliceParameterQuery.GetSingleton<PoliceConfigurationData>(),
                 m_CitizenHappinessParameters = m_CitizenHappinessParameterQuery.GetSingleton<CitizenHappinessParameterData>(),
                 m_LeisureParameters = m_LeisureParameterQuery.GetSingleton<LeisureParametersData>(),
+                m_LeisureConfig = m_LeisureConfigQuery.GetSingleton<LeisureConfigData>(),
                 m_SimulationFrame = m_SimulationSystem.frameIndex,
                 m_TimeSettings = m_TimeSettingQuery.GetSingleton<TimeSettingsData>(),
                 m_FeeParameters = m_FeeParameterQuery.GetSingleton<ServiceFeeParameterData>(),
@@ -1102,6 +1192,7 @@ namespace FiscalOverhaul
                 m_City = m_CitySystem.City,
                 m_RandomSeed = RandomSeed.Next(),
                 m_FactorQueue = m_FactorQueue.AsParallelWriter(),
+                m_LeisureQualityQueue = m_LeisureQualityQueue.AsParallelWriter(),
                 m_StatisticsEventQueue = m_CityStatisticsSystem.GetStatisticsEventQueue(out var deps2).AsParallelWriter(),
                 // ADDED
                 m_Rates = rates,
@@ -1121,6 +1212,8 @@ namespace FiscalOverhaul
             HappinessFactorJob jobData = new HappinessFactorJob
             {
                 m_FactorQueue = m_FactorQueue,
+                m_LeisureQualityQueue = m_LeisureQualityQueue,
+                m_LeisureEffectByQuality = m_LeisureEffectByQuality,
                 m_HappinessFactors = m_HappinessFactors,
                 m_RawUpdateFrame = updateFrameWithInterval,
                 m_TriggerActionQueue = m_TriggerSystem.CreateActionBuffer(),
@@ -1128,7 +1221,9 @@ namespace FiscalOverhaul
                 m_Parameters = GetBufferLookup<HappinessFactorParameterData>(true),
                 m_Locked = GetComponentLookup<Locked>(true)
             };
-            Dependency = jobData.Schedule(jobHandle);
+            // 1.7.0f1: after the leisure array's readers (vanilla's m_LeisureEffectReaders, which this then clears).
+            Dependency = jobData.Schedule(JobHandle.CombineDependencies(jobHandle, (JobHandle)m_LeisureReadersField.GetValue(m_Vanilla)));
+            m_LeisureReadersField.SetValue(m_Vanilla, default(JobHandle));
             // CHANGED: vanilla's m_LastDeps = Dependency; here vanilla's field, so its GetHappinessFactor (the city info
             // UI) completes this job before reading the factors.
             m_LastDepsField.SetValue(m_Vanilla, Dependency);

@@ -34,9 +34,10 @@ namespace FiscalOverhaul.Logic
         /// <summary>
         /// The game versions the engine's copy was taken from and checked against (Game.Version.current.shortVersion).
         /// Add a version only after comparing vanilla TaxSystem's charge (PayTaxJob, OnUpdate, OnGameLoaded) with the
-        /// copy in TaxEngineSystem.
+        /// copy in TaxEngineSystem. Only versions this build loads on: it is compiled against 1.7.0f1's Game.dll (it uses
+        /// 1.7's overlay districts and leisure data), so the 1.6 versions it ran on before are gone.
         /// </summary>
-        public static readonly string[] KnownGameVersions = { "1.6.0f1", "1.6.3f1", "1.6.4f1" };
+        public static readonly string[] KnownGameVersions = { "1.7.0f1" };
 
         /// <summary>
         /// Whether <paramref name="version"/> is a known one: its first word equals one exactly ("1.6.0f1" and
