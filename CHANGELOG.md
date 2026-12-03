@@ -7,6 +7,26 @@ The version lives in `UI/mod.json` and `Mod/Properties/PublishConfiguration.xml`
 
 ## [Unreleased]
 
+## [1.3.2] - 2026-12-02
+
+### Changed
+
+- **Game version 1.7.0f1** (the Park Adventures free update): rebuilt and checked against the December 2026 update.
+  Tax charging runs on it with no "untested game version" notice. This release needs game version 1.7; it no longer
+  runs on 1.6.
+
+### Fixed
+
+- **District taxes on 1.7:** the district budget's commercial rate used a game function 1.7 changed, which would have
+  failed on the new version. It now counts a park district's policies as the game does.
+- **Happiness on 1.7:** the mod's tax happiness follows 1.7's new leisure rules: leisure wellbeing, Park Pride and the
+  leisure data the new leisure districts rely on, so those keep working while the mod is on.
+- **District service budgets on 1.7:** a building in a park district gets that district's maintenance and staff
+  budgets in its upkeep, as in the game.
+- **Budget tab:** the new Leisure fee and Leisure district upkeep rows are hidden while they are 0, as in the game.
+- **Economy panel with Park Adventures:** the new Recreation tab no longer switches off the district picker and the tab
+  order; it sits after Production.
+
 ## [1.3.1] - 2026-11-10
 
 ### Changed
@@ -105,7 +125,8 @@ First public release, for Cities: Skylines II 1.6.x.
 - **Options:** Enable budget chart (on by default) and Enable density taxes (BETA, off by default); turning one off restores
   the vanilla tab, and Reset density tax offsets.
 
-[Unreleased]: https://github.com/DarrenGKelly/fiscal-overhaul/compare/v1.3.1...HEAD
+[Unreleased]: https://github.com/DarrenGKelly/fiscal-overhaul/compare/v1.3.2...HEAD
+[1.3.2]: https://github.com/DarrenGKelly/fiscal-overhaul/compare/v1.3.1...v1.3.2
 [1.3.1]: https://github.com/DarrenGKelly/fiscal-overhaul/compare/v1.3.0...v1.3.1
 [1.3.0]: https://github.com/DarrenGKelly/fiscal-overhaul/compare/v1.2.0...v1.3.0
 [1.2.0]: https://github.com/DarrenGKelly/fiscal-overhaul/compare/v1.1.0...v1.2.0

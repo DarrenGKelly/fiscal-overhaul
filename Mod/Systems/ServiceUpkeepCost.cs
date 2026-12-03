@@ -53,15 +53,16 @@ namespace FiscalOverhaul
     public static class ServiceUpkeepCost
     {
         /// <summary>
-        /// The building's money upkeep at 100% (wages included, the CityServiceBuildingBaseUpkeepCost modifier applied,
-        /// a tenth while inactive), summed the vanilla way: one rounded value per money upkeep entry. That is this
-        /// building's share of the service's money <c>m_FullCost</c>.
+        /// The building's money upkeep at 100% (wages included, the CityServiceBuildingBaseUpkeepCost modifier and, game
+        /// version 1.7.0f1, an overlay district's maintenance and staff budgets and modifiers applied, a tenth while
+        /// inactive), summed the vanilla way: one rounded value per money upkeep entry. That is this building's share of
+        /// the service's money <c>m_FullCost</c>.
         /// </summary>
         public static int MoneyFullCost(Entity entity, Entity prefab, bool inactive, NativeList<ServiceUpkeepData> scratch,
             ref BufferLookup<ServiceUpkeepData> serviceUpkeepDatas, ref BufferLookup<InstalledUpgrade> installedUpgrades,
             ref ComponentLookup<PrefabRef> prefabRefs, ref ComponentLookup<ServiceUsage> serviceUsages,
             ref BufferLookup<Employee> employees, ref ComponentLookup<ResourceData> resourceDatas, ResourcePrefabs resourcePrefabs,
-            EconomyParameterData economyParameters, DynamicBuffer<CityModifier> cityModifiers)
+            EconomyParameterData economyParameters, DynamicBuffer<CityModifier> cityModifiers, in OverlayDistrictContext overlay)
         {
             if (!serviceUpkeepDatas.HasBuffer(prefab)) return 0;
             scratch.Clear();
@@ -74,7 +75,13 @@ namespace FiscalOverhaul
                 if (upkeep.m_Upkeep.m_Resource != Resource.Money || upkeep.m_Upkeep.m_Amount <= 0) continue;
                 float value = upkeep.m_Upkeep.m_Amount * EconomyUtils.GetMarketPrice(upkeep.m_Upkeep.m_Resource, resourcePrefabs, ref resourceDatas);
                 CityUtils.ApplyModifier(ref value, cityModifiers, CityModifierType.CityServiceBuildingBaseUpkeepCost);
-                value += wages;
+                // Game version 1.7.0f1: an overlay (park) district's maintenance and staff budgets and modifiers, as vanilla.
+                OverlayDistrictUtils.ApplyBudget(ref value, entity, DistrictOption.MaintenanceBudget, DistrictModifierType.MaintenanceBudget, in overlay);
+                OverlayDistrictUtils.ApplyModifier(ref value, entity, DistrictModifierType.BuildingUpkeep, in overlay);
+                float staff = wages;
+                OverlayDistrictUtils.ApplyBudget(ref staff, entity, DistrictOption.StaffBudget, DistrictModifierType.StaffBudget, in overlay);
+                OverlayDistrictUtils.ApplyModifier(ref staff, entity, DistrictModifierType.StaffCost, in overlay);
+                value += staff;
                 if (inactive) value *= 0.1f;
                 total += UnityEngine.Mathf.RoundToInt(value);
             }

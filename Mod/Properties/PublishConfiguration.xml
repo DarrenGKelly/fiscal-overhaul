@@ -62,7 +62,7 @@ See where your city's money has been going, and run it district by district. Fis
 **Reset**: district service budgets, and density tax rates.
 
 ## Compatibility
-* Game version 1.6.x.
+* Game version 1.7.x (the Park Adventures update).
 * Replaces the vanilla Budget and Services pages and extends the Taxation tab and the Economy panel's tab bar: another mod that replaces any of those may conflict. Mods that change how taxes are charged may interact with district and density tax rates.
 * **Saves**: the mod keeps its district history, district tax rates and district service budgets in your save. Removing the mod is safe: the save still loads, the game skips that data, and taxes and services go back to vanilla.
 
@@ -88,22 +88,30 @@ If you enjoy the mod and want to say thanks, you can [buy me a coffee on Ko-fi](
 	<Tag Value="Code Mod" />
 	<!--Link to the forum post where the mod can be discussed (optional; none yet)-->
 	<!--Version of the mod. Keep in step with UI/mod.json "version" and the newest CHANGELOG.md entry-->
-	<ModVersion Value="1.3.1" />
+	<ModVersion Value="1.3.2" />
 	<!--Recommended version of the base game to use the mod (at most 12 characters)-->
-	<GameVersion Value="1.6.*" />
+	<GameVersion Value="1.7.*" />
 	<!--Dependency for the mod, can be set multiple times (none)-->
 	<!--Required DLC, can be set multiple times. Supported values are "Landmark Buildings", "San Fransisco Set", "Beach Properties", "Urban Promenades", "Modern Architecture" (none)-->
 	<!--Change log for new version. Single line or multi line. Supports minimal markdown subset (as LongDescription)-->
 	<ChangeLog>
 ### Changed
 
-- **Game version 1.6.4f1:** checked against the November 2026 game update. Tax charging runs on it as before, with no
-  "untested game version" warning and no need for **Run on untested game version**.
-- The Taxation tab no longer shows a warning line about the game version; the Options page tells you instead (below).
-- **Density taxes** and **District service budgets** are no longer beta, and are on by default. Nothing changes until
-  you set a density rate or a district budget. If you turned either off yourself, it stays off.
-- On a game version the mod hasn't been tested with yet, a notice at the top of Options &gt; Fiscal Overhaul says that taxes
-  are the game's own until the mod is updated, and how to turn them on anyway (Run on untested game version).
+- **Game version 1.7.0f1** (the Park Adventures free update): rebuilt and checked against the December 2026 update.
+  Tax charging runs on it with no "untested game version" notice. This release needs game version 1.7; it no longer
+  runs on 1.6.
+
+### Fixed
+
+- **District taxes on 1.7:** the district budget's commercial rate used a game function 1.7 changed, which would have
+  failed on the new version. It now counts a park district's policies as the game does.
+- **Happiness on 1.7:** the mod's tax happiness follows 1.7's new leisure rules: leisure wellbeing, Park Pride and the
+  leisure data the new leisure districts rely on, so those keep working while the mod is on.
+- **District service budgets on 1.7:** a building in a park district gets that district's maintenance and staff
+  budgets in its upkeep, as in the game.
+- **Budget tab:** the new Leisure fee and Leisure district upkeep rows are hidden while they are 0, as in the game.
+- **Economy panel with Park Adventures:** the new Recreation tab no longer switches off the district picker and the tab
+  order; it sits after Production.
 	</ChangeLog>
 	<!--External link, can be set multiple times. supported types are "discord", "github", "youtube", "twitch", "x", "paypal", "patreon", "buymeacoffee", "kofi", "crowdin", "gitlab", "gofundme"-->
 	<ExternalLink Type="github" Url="https://github.com/DarrenGKelly/fiscal-overhaul" />

@@ -12,7 +12,8 @@ export interface Rgba {
 export interface BudgetItemLike {
   id: string;
   color: Rgba;
-  sources: { id: string; index: number }[];
+  /** hideWhenZero (game version 1.7.0f1): vanilla hides the source while its value is 0 (the leisure fee and upkeep). */
+  sources: { id: string; index: number; hideWhenZero?: boolean }[];
   active: boolean;
 }
 

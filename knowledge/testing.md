@@ -75,10 +75,23 @@ below the same way every time, and leaves step 5, judging, to you:
   or a quit that doesn't end the game within 30 s stops the instance. It closes only an instance it launched (one
   started after the claim) and ends with `Game: not running` (exit 3 if not).
 - Both scripts need PowerShell 7 (`pwsh`; `#Requires -Version 7.0`): Windows PowerShell 5.1 refuses them.
+- **When it won't start or won't size** (found on game version 1.7.0f1's update day):
+  - *Client area 3840x2160*: the launcher passes its own display mode and overrides the game's `Settings.coc`. The window mode
+    is `display_mode` in `%USERPROFILE%\AppData\LocalLow\Colossal Order\Cities Skylines II\launcher-settings.json`
+    (`windowed` uses its `windowed_resolution`, 2560x1440; a game update can reset it to `borderless_fullscreen`).
+    It is the user's setting: change it only for the run, from a backup, and put the backup back afterwards.
+  - *"Cities: Skylines II is currently operating on playsets"* as soon as the launcher opens, so Resume starts nothing
+    (the launcher log has no `Starting game`): a game or launcher that was force-stopped left
+    `.cache\Mods\playset_config_lock.json` in that folder. With no `Cities2` or `Paradox Launcher` process running,
+    move it aside and run again.
+  - *Another mod's "What's new" pop-up* covers the panel the first time it starts after that mod updates:
+    `budget.png` shows the pop-up, not the panel. Dismiss it in a run of its own; don't put a dismiss click in
+    `-Steps`, which lands on the panel when the pop-up doesn't show.
 - **The points** are client offsets in a 2560x1440 window, in one table in `tools/game-run-common.ps1`, each marked
   `measured` (clicked in a run) or `derived` (read off a reference shot). `-Point Name=x,y` corrects one for a run;
   a corrected point goes back into the table.
-  The Economy tabs sit in the order Budget, Taxation, Services, Production, Loans ([UI/src/economy/tab-order.ts](../UI/src/economy/tab-order.ts)), so `TaxationTab` is the 2nd slot (x 1008) and `ServicesTab` the 3rd (x 1280).
+  The Economy tabs sit in the order Budget, Taxation, Services, Production, (Recreation, with the Park Adventures DLC,
+  game version 1.7.0f1), Loans ([UI/src/economy/tab-order.ts](../UI/src/economy/tab-order.ts)), so `TaxationTab` is the 2nd slot (x 1008) and `ServicesTab` the 3rd (x 1280).
 
 The manual sequence (steps 1 to 6 and [the commands below](#on-windows-without-computer-use)) is the reference for
 what the script does, and the way to work when it fails.
