@@ -100,6 +100,15 @@ check(pm.next_version("Initial empty commit", first=True) == pm.FIRST_VERSION ==
       "the first promotion (no version-tagged master commit) is v0.1.0")
 check(pm.next_version("v0.1.0 - x", first=True) == "v0.1.1", "a version-tagged master still wins over first")
 
+# latest_version_subject: a master PR merged under its commit message (not its vX.Y.Z title) doesn't hide the release.
+check(pm.latest_version_subject(["Fix the tab bar (#105)", "v1.3.2 - 1.7 support (#103)", "v1.3.1 - x (#101)"])
+      == "v1.3.2 - 1.7 support (#103)", "the newest version-tagged subject, past an untagged squash")
+check(pm.next_version(pm.latest_version_subject(["Fix the tab bar (#105)", "v1.3.2 - x (#103)"])) == "v1.3.3",
+      "... so the next patch follows the last release")
+check(pm.latest_version_subject(["Initial empty commit", "Second"]) == "Initial empty commit",
+      "no version-tagged subject: the newest, so next_version still sees none")
+check(pm.latest_version_subject([]) == "", "an empty log gives an empty subject")
+
 # render_body: included list, Fixes lines, no Fixes section when there are none.
 entries = [{"subject": "Density tax curve (#762)", "pr": 762}, {"subject": "Minor ui changes", "pr": None}]
 rendered = pm.render_body(entries, [750, 751], {"number": 749})
