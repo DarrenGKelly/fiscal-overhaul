@@ -11,11 +11,12 @@ export function taxDistrictOptions(districts: DistrictLike[], translate: Transla
 }
 
 /**
- * Whether the Taxation tab shows the district selector: only while the tax engine charges (district adjustments do
- * nothing otherwise, and the tab stays vanilla) and the city has at least one district.
+ * Whether the Taxation tab shows the district selector: while the tax engine charges (district adjustments do nothing
+ * otherwise, and the tab stays vanilla), like Budget and Services, even in a city with no district yet (then it offers
+ * the city alone; a user request: the picker hid on Taxation only, and read as missing).
  */
 export function showsTaxDistrictSelector(engineOn: boolean, options: { key: string }[]): boolean {
-  return engineOn && options.some((o) => o.key !== CITY_KEY);
+  return engineOn && options.length > 0;
 }
 
 /**

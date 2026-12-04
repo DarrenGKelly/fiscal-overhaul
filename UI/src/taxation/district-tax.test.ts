@@ -39,9 +39,13 @@ describe("showsTaxDistrictSelector", () => {
     expect(showsTaxDistrictSelector(true, taxDistrictOptions(DISTRICTS))).toBe(true);
   });
 
-  it("hides with the engine off (vanilla tab) or no district", () => {
+  it("shows in a city with no district too, as Budget and Services do (the city alone)", () => {
+    expect(showsTaxDistrictSelector(true, taxDistrictOptions([]))).toBe(true);
+  });
+
+  it("hides with the engine off (vanilla tab)", () => {
     expect(showsTaxDistrictSelector(false, taxDistrictOptions(DISTRICTS))).toBe(false);
-    expect(showsTaxDistrictSelector(true, taxDistrictOptions([]))).toBe(false);
+    expect(showsTaxDistrictSelector(false, taxDistrictOptions([]))).toBe(false);
   });
 });
 

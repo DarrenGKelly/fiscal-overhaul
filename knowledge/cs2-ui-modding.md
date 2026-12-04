@@ -119,6 +119,14 @@ Under `%USERPROFILE%\AppData\LocalLow\Colossal Order\Cities Skylines II`:
   bar, no labels, no clicks, and UI.log logs "An elements' size (2.5e+08) exceeds the maximum allowed representable
   size". Gameface reads the tabs' `flex: 0 1` as basis `auto`. Add children that take no part in the flex sizing
   instead (above).
+  A row wider than the bar does the same: [district picker | 6 tabs] at vanilla's 200rem minimum (1.7's Recreation
+  tab, Park Adventures) blanked the tab bar (issue #104); the tabs go narrow then (below).
+- **Styling vanilla's tabs: from a marker, with `+` chains.** The Economy tabs take no props of ours, so per-tab styles
+  (the narrow width, the tab colours) are classes on our zero-size marker right before Budget, carried to each tab by
+  `marker + button + button …` chains through the divider (`economy-tab-bar.module.scss`; the classes from
+  `UI/src/economy/tab-colors.ts`). **Trap: a state class on the chain's last element never matched in Gameface**
+  (`… + button.selected`, even with `!important`), while the plain chain did: name the state on the marker instead
+  (`s<n>-<key>` for the selected tab), where a compound class works.
 - **Trap: one focus child under a pass-through focus controller.** The panel content hosts a single focus child (the
   page); a focusable `Button` of ours beside the page logs "Cannot register second focus key" in UI.log. Give such a
   button `focusKey={FOCUS_DISABLED}` (`cs2/input`).

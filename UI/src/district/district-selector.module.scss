@@ -95,6 +95,36 @@ $value-field-radius: 8rem;
   white-space: nowrap;
 }
 
+// The name's label and, at its right, the down arrow that says the name opens a list (a user request); the label
+// takes the room and clips with an ellipsis, the arrow keeps its size.
+.district-selector .district-name {
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+}
+
+// The label fills the bubble, centred; the arrow sits at its very right (a user request).
+.district-label {
+  flex: 1 1 0;
+  text-align: center;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.district-caret {
+  flex: 0 0 auto;
+  width: 18rem;
+  height: 18rem;
+  margin-left: 8rem;
+}
+
+// Flipped while the list is open.
+.district-caret-open {
+  transform: scaleY(-1);
+}
+
 .district-arrow {
   width: 20rem;
   height: 20rem;

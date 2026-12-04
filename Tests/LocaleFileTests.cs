@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 using System.Collections.Generic;
 using System.IO;
 using FiscalOverhaul.Logic;
@@ -149,7 +149,10 @@ namespace FiscalOverhaul.Tests
             Assert.Equal("Reset district service budgets", en["FiscalOverhaul.Options.Label.ResetDistrictServiceBudgets"]);
             Assert.True(en.ContainsKey("FiscalOverhaul.Options.Desc.ResetDistrictServiceBudgets"));
             Assert.True(en.ContainsKey("FiscalOverhaul.Options.Warning.ResetDistrictServiceBudgets"));
-            Assert.Equal(26, CountOptionKeys(en));
+            // 26, plus the Economy tabs tab: its tab and group, and a label and description for the switch and each of 6 tabs.
+            Assert.Equal(26 + 2 + 2 * 7, CountOptionKeys(en));
+            Assert.Equal("Economy tabs", en["FiscalOverhaul.Options.Tab.TabColours"]);
+            Assert.Equal("Colour the Economy tabs", en["FiscalOverhaul.Options.Label.EnableTabColours"]);
             // The master's description says what turning it off disables, and that the switches under it grey out.
             var master = en["FiscalOverhaul.Options.Desc.EnableSimulationChanges"];
             foreach (var part in new[] { "density taxes", "district tax rates", "happiness", "budget slider", "greyed out" })
