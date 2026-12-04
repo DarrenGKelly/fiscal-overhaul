@@ -28,9 +28,9 @@ $GameRunPoints = [ordered]@{
     LauncherResume    = @{ X = 660;  Y = 246;  RefWidth = 1282; RefHeight = 677; Source = 'measured'; What = "the Paradox launcher's Resume (launcher client, scaled to its size)" }
     MoneyTotal        = @{ X = 1950; Y = 1406; Source = 'measured'; What = 'the money total in the bottom bar: opens the Economy panel on Budget' }
     # The tabs sit right of the header's district picker (economy-tab-bar.module.scss), read off a 2026-11-09 run.
-    BudgetTab         = @{ X = 952;  Y = 306;  Source = 'derived';  What = 'the Economy panel''s Budget tab (after the header''s district picker)' }
-    TaxationTab       = @{ X = 1224; Y = 306;  Source = 'derived';  What = 'the Economy panel''s Taxation tab (2nd slot: Budget, Taxation, Services, Production, Loans)' }
-    ServicesTab       = @{ X = 1496; Y = 306;  Source = 'derived';  What = 'the Economy panel''s Services tab (3rd slot)' }
+    BudgetTab         = @{ X = 941;  Y = 306;  Source = 'measured';  What = 'the Economy panel''s Budget tab (six narrow tabs after the header''s district picker, v1.3.3)' }
+    TaxationTab       = @{ X = 1162; Y = 306;  Source = 'measured';  What = 'the Economy panel''s Taxation tab (2nd slot: Budget, Taxation, Services, Production, Recreation, Loans)' }
+    ServicesTab       = @{ X = 1383; Y = 306;  Source = 'measured';  What = 'the Economy panel''s Services tab (3rd slot)' }
     ChartPoint        = @{ X = 2045; Y = 651;  Source = 'derived';  What = 'a point on the Revenues line, 17 h ago in the Odiham save (02-budget-tooltip)' }
     PauseExit         = @{ X = 818;  Y = 1140; Source = 'measured'; What = 'the pause menu''s Exit' }
     ExitToDesktop     = @{ X = 1278; Y = 800;  Source = 'measured'; What = 'Exit to Desktop in the Exit dialog' }
@@ -51,9 +51,9 @@ $GameRunPoints = [ordered]@{
     RowBalance        = @{ X = 389;  Y = 972;  Source = 'derived';  What = 'Budget row: Monthly Balance''s check square' }
     TaxesHover        = @{ X = 480;  Y = 450;  Source = 'derived';  What = 'the Taxes row''s label: hovered for the vanilla detail pop-out' }
     # The header's district picker, left of the tabs (economy/economy-tab-bar.tsx).
-    DistrictPrev      = @{ X = 372;  Y = 306;  Source = 'derived';  What = 'the header district picker''s left arrow' }
-    DistrictNext      = @{ X = 764;  Y = 306;  Source = 'derived';  What = 'the header district picker''s right arrow' }
-    DistrictName      = @{ X = 568;  Y = 306;  Source = 'derived';  What = 'the header district picker''s name box: opens and closes the list' }
+    DistrictPrev      = @{ X = 395;  Y = 306;  Source = 'measured';  What = 'the header district picker''s left arrow' }
+    DistrictNext      = @{ X = 789;  Y = 306;  Source = 'measured';  What = 'the header district picker''s right arrow' }
+    DistrictName      = @{ X = 590;  Y = 306;  Source = 'measured';  What = 'the header district picker''s name box: opens and closes the list' }
     ResidentialDensity = @{ X = 500; Y = 570;  Source = 'derived';  What = 'Taxation tab: Residential''s "Density" section toggle (under Resources)' }
     ServiceElectricity = @{ X = 516; Y = 596;  Source = 'derived';  What = 'Services tab: the Electricity row''s name, hovered for the info column' }
     OptionsModEntry   = @{ X = 283;  Y = 1048; Source = 'derived';  What = 'Options: the FISCAL OVERHAUL entry in the left list (moves with the installed mods)' }
