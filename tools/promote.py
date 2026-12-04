@@ -106,6 +106,13 @@ def version_key(version):
     return tuple(int(g) for g in match.groups()) if match else None
 
 
+def latest_version_subject(subjects):
+    """Master's newest version-tagged subject, newest first in subjects (git log): a PR squash-merged into master
+    under its commit message instead of its "vX.Y.Z - " title (#105) doesn't hide the release before it. The newest
+    subject when none is version-tagged, so next_version still sees "no version" (and raises, or starts the first)."""
+    return next((s for s in subjects if VERSION_SUBJECT.match(s)), subjects[0] if subjects else "")
+
+
 def next_version(master_subject, first=False, declared=None, published=()):
     """The next patch after master's latest version-tagged subject ("v0.3.8 - ..." -> "v0.3.9"); FIRST_VERSION for
     the first promotion (master holds no version-tagged commit yet). A higher version autodev already declares (its
@@ -304,7 +311,7 @@ def plan(out, since=None):
     except subprocess.CalledProcessError:
         declared = None
     published = run("git", "ls-remote", "--tags", "--refs", "origin", "v*").split()[1::2]
-    version = next_version(run("git", "log", "-1", "--format=%s", "origin/master").strip(), first=last is None,
+    version = next_version(latest_version_subject(run("git", "log", "--format=%s", "origin/master").splitlines()), first=last is None,
                            declared=declared, published=[t.rsplit("/", 1)[-1] for t in published])
     body = render_body(entries, fixes, last, head)
     print("autodev synced with master: " + ("yes" if synced else "NO - sync before promoting"))

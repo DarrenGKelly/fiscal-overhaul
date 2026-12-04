@@ -7,10 +7,12 @@ The version lives in `UI/mod.json` and `Mod/Properties/PublishConfiguration.xml`
 
 ## [Unreleased]
 
+## [1.3.3] - 2026-12-04
+
 ### Fixed
 
 - The Economy tab bar no longer blanks with Park Adventures' sixth tab (Recreation) beside the district picker: the
-  six tabs narrow to fit ([#104](https://github.com/DarrenGKelly/fiscal-overhaul/issues/104)).
+  six tabs narrow to fit.
 - The Taxation tab shows the district picker whenever the tax engine is on, even in a city with no districts yet.
 
 ### Added
@@ -137,7 +139,8 @@ First public release, for Cities: Skylines II 1.6.x.
 - **Options:** Enable budget chart (on by default) and Enable density taxes (BETA, off by default); turning one off restores
   the vanilla tab, and Reset density tax offsets.
 
-[Unreleased]: https://github.com/DarrenGKelly/fiscal-overhaul/compare/v1.3.2...HEAD
+[Unreleased]: https://github.com/DarrenGKelly/fiscal-overhaul/compare/v1.3.3...HEAD
+[1.3.3]: https://github.com/DarrenGKelly/fiscal-overhaul/compare/v1.3.2...v1.3.3
 [1.3.2]: https://github.com/DarrenGKelly/fiscal-overhaul/compare/v1.3.1...v1.3.2
 [1.3.1]: https://github.com/DarrenGKelly/fiscal-overhaul/compare/v1.3.0...v1.3.1
 [1.3.0]: https://github.com/DarrenGKelly/fiscal-overhaul/compare/v1.2.0...v1.3.0
