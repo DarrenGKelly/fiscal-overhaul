@@ -158,7 +158,8 @@ budget chart off.
 
 The district is picked in the **Economy panel header** (the one picker for Budget, Taxation and Services:
 [impl/budget-chart.md § District selector](budget-chart.md#district-selector)), over `district/selection.ts`. On the
-Taxation tab it shows while the engine charges and the city has a district (`showsTaxDistrictSelector`, through
+Taxation tab it shows while the engine charges, also in a city with no district (then the city alone, as on Budget and
+Services; `showsTaxDistrictSelector`, through
 `headerPicker`): the city (by its name), each district, then **Outside Districts** (`taxDistrictOptions`, as Budget and
 Services; a user decision: the buildings in no district set their own rates). On the tab
 (`district-tax.ts` pure, `district-tax-view.tsx`), a TaxationPage wrapper provides the view (`taxViewKey`) through

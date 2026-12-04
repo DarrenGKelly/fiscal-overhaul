@@ -128,6 +128,8 @@ export function setTaxRate(type: number, zone: number, key: number, area: string
 
 /** Options > Enable services table: the Services tab is our table; off, the vanilla Services tab. */
 export const servicesTableEnabled$ = bindValue<boolean>(GROUP, "servicesTableEnabled", true);
+/** Options > Tab colours: a palette key per vanilla tab id, comma-separated; "" while off (economy/tab-colors.ts). */
+export const tabColors$ = bindValue<string>(GROUP, "tabColors", "");
 
 /** Options > District service budgets with Simulation changes on. Off: the Services table is city-only (no picker, no district overrides). */
 export const districtServiceBudgetEnabled$ = bindValue<boolean>(GROUP, "districtServiceBudgetEnabled", false);

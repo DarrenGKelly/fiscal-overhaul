@@ -7,6 +7,7 @@ import { describe, expect, it } from "vitest";
 
 const bar = readFileSync(join(__dirname, "economy-tab-bar.module.scss"), "utf8");
 const selector = readFileSync(join(__dirname, "../district/district-selector.module.scss"), "utf8");
+const selectorTsx = readFileSync(join(__dirname, "../district/district-selector.tsx"), "utf8");
 
 const rem = (source: string, name: string) => Number(new RegExp(`\\$${name}:\\s*([\\d.]+)rem`).exec(source)?.[1] ?? NaN);
 const rule = (source: string, sel: string) => {
@@ -31,5 +32,19 @@ describe("header picker sizes", () => {
     expect(nameRule).toMatch(/font-weight:\s*bold/);
     expect(size).toBeLessThan(26);
     expect(size).toBeGreaterThanOrEqual(20);
+  });
+});
+
+// A user request: the name opens a list, so a small down arrow at its right says so, flipped while the list is open.
+describe("district name's dropdown arrow", () => {
+  it("draws vanilla's down arrow after the label, flipped while open", () => {
+    expect(selectorTsx).toMatch(/const CARET = "Media\/Glyphs\/ThickStrokeArrowDown\.svg"/);
+    expect(selectorTsx).toMatch(/districtLabel[\s\S]*src=\{CARET\}/);
+    expect(selectorTsx).toMatch(/open \? styles\.districtCaretOpen/);
+    expect(rule(selector, ".district-caret-open")).toMatch(/scaleY\(-1\)/);
+  });
+  it("keeps its size while a long name clips with an ellipsis", () => {
+    expect(rule(selector, ".district-caret")).toMatch(/flex:\s*0 0 auto/);
+    expect(rule(selector, ".district-label")).toMatch(/text-overflow:\s*ellipsis/);
   });
 });

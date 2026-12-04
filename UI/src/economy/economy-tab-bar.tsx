@@ -5,11 +5,12 @@ import { useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import { useValue } from "cs2/api";
 import { toolbarBottom } from "cs2/bindings";
 import { useLocalization } from "cs2/l10n";
-import { districtBudgetEnabled$, districts$, districtServiceBudgetEnabled$, servicesTableEnabled$, taxRates$ } from "bindings";
+import { districtBudgetEnabled$, districts$, districtServiceBudgetEnabled$, servicesTableEnabled$, tabColors$, taxRates$ } from "bindings";
 import { DistrictSelector } from "district/district-selector";
 import { useSelectedDistrict } from "district/selection";
 import { keepMeasuring } from "common/slider-reset";
 import { economyTabBarChildren, headerPicker, reservesPickerSlot, servicesDistrictsOn } from "./header-picker";
+import { narrowTabs, parseTabColors, tabColorClasses } from "./tab-colors";
 import { FrameBox, Rect, sameBox, tabGroupFrame, tabHeight } from "./tab-group-frame";
 import styles from "./economy-tab-bar.module.scss";
 
@@ -45,11 +46,25 @@ export const EconomyTabBar = ({ TabBar, props }: { TabBar: any; props: any }) =>
     </div>
   );
   const reserved = reservesPickerSlot(features);
-  const slot = reserved ? (
-    <PickerRoom key="fo-district-picker">
-      {picker ? (height) => <DistrictSelector options={picker.options} selected={picker.selected} onSelect={setSelected} compact height={height} /> : null}
-    </PickerRoom>
-  ) : null;
+  const colors = parseTabColors(useValue(tabColors$));
+  // The tabs as they will render, to name each one's colour by its place (tab-colors.ts).
+  const rendered = economyTabBarChildren(children, null, divider);
+  const dividerAt = rendered.indexOf(divider);
+  const order = rendered.filter((c) => c !== divider).map((c) => c?.props?.tab as number);
+  const marker = [
+    reserved ? styles.reserved : "",
+    narrowTabs(reserved, order.length) ? styles.narrow : "",
+    ...tabColorClasses(order, dividerAt, colors, selectedTab).map((c) => styles[c] ?? ""),
+  ]
+    .filter(Boolean)
+    .join(" ");
+  // The marker right before Budget: the picker's room while a district feature is on, and the tabs' colours and width.
+  const slot =
+    reserved || marker ? (
+      <PickerRoom key="fo-district-picker" className={marker}>
+        {reserved && picker ? (height) => <DistrictSelector options={picker.options} selected={picker.selected} onSelect={setSelected} compact height={height} /> : null}
+      </PickerRoom>
+    ) : null;
   return <TabBar {...props} children={economyTabBarChildren(children, slot, divider)} />;
 };
 /** The frame's padding around the picker and the tabs, in rem (scaled by the measured px per rem). */
@@ -65,7 +80,7 @@ const rectOf = (e: Element): Rect => {
  * and the district tabs: the vanilla tab buttons after the marker, up to the group divider. Measured after each render
  * and for a few frames (no ResizeObserver in Gameface); the picker is drawn as tall as a tab.
  */
-const PickerRoom = ({ children }: { children: ((height: number | null) => JSX.Element) | null }) => {
+const PickerRoom = ({ children, className = "" }: { children: ((height: number | null) => JSX.Element) | null; className?: string }) => {
   const ref = useRef<HTMLDivElement>(null);
   const probe = useRef<HTMLDivElement>(null);
   const [box, setBox] = useState<FrameBox | null>(null);
@@ -102,7 +117,7 @@ const PickerRoom = ({ children }: { children: ((height: number | null) => JSX.El
     return () => cancelAnimationFrame(id);
   });
   return (
-    <div ref={ref} className={styles.pickerRoom}>
+    <div ref={ref} className={`${styles.pickerRoom} ${className}`}>
       <div ref={probe} className={styles.remProbe} />
       {shows && box && (
         <div className={styles.tabGroupFrame} style={{ left: `${box.left}px`, top: `${box.top}px`, width: `${box.width}px`, height: `${box.height}px` }} />

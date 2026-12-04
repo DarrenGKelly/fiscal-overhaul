@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 using System.Collections.Generic;
 using System.IO;
 using System.Linq;
@@ -68,8 +68,8 @@ namespace FiscalOverhaul.Tests
         public void TheGroups_AreTheNotice_ThenFeatures_ThenSimulationChanges_ThenReset()
         {
             var src = SettingSource();
-            Assert.Contains("[SettingsUIGroupOrder(kNoticeGroup, kFeaturesGroup, kSimulationGroup, kResetGroup)]", src);
-            Assert.Contains("[SettingsUIShowGroupName(kFeaturesGroup, kSimulationGroup, kResetGroup)]", src);
+            Assert.Contains("[SettingsUIGroupOrder(kNoticeGroup, kFeaturesGroup, kSimulationGroup, kResetGroup, kTabColoursGroup)]", src);
+            Assert.Contains("[SettingsUIShowGroupName(kFeaturesGroup, kSimulationGroup, kResetGroup, kTabColoursGroup)]", src);
         }
 
         [Fact]
@@ -160,5 +160,17 @@ namespace FiscalOverhaul.Tests
             Assert.True(options[1].DisabledByMaster);
             Assert.Equal("kB", options[1].Group);
         }
-    }
+    
+        [Fact]
+        public void TabColours_IsItsOwnTab_TheSwitchThenAColourPerTab_GreyedOutWhileOff()
+        {
+            var src = SettingSource();
+            Assert.Contains("[SettingsUITabOrder(kSection, kColoursSection)]", src);
+            var names = Regex.Matches(src, @"\[SettingsUISection\(kColoursSection, kTabColoursGroup\)\][^;]*?public (?:bool|string) (\w+)", RegexOptions.Singleline)
+                .Cast<Match>().Select(m => m.Groups[1].Value).ToArray();
+            Assert.Equal(new[] { "EnableTabColours", "TabColourBudget", "TabColourTaxation", "TabColourServices", "TabColourProduction", "TabColourRecreation", "TabColourLoans" }, names);
+            Assert.Equal(6, Regex.Matches(src, @"\[SettingsUIDisableByCondition\(typeof\(Setting\), nameof\(TabColoursDisabled\)\)\]").Count);
+            Assert.DoesNotContain("TabColour", string.Join(",", Options(src).Select(o => o.Name)));
+        }
+}
 }

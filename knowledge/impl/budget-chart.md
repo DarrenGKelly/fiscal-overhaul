@@ -136,7 +136,8 @@ One picker for the Budget, Taxation and Services tabs, in the **Economy panel's 
 (`economy/economy-tab-bar.tsx`, drawn by the extended vanilla `TabBar`; the logic in `economy/header-picker.ts`). The
 tabs follow it: [Budget | Taxation | Services], a divider line, [Production | Loans] (`withTabGroupDivider`, by tab id).
 It shows on the selected tab only by that tab's own rule (`headerPicker`: Budget while recording is on, Services while
-district service budgets are on, Taxation while the tax engine charges and the city has a district) and its choices
+district service budgets are on, Taxation while the tax engine charges, with or without a district, as the other two: a user request, it hid there
+alone in a city without districts) and its choices
 (every one offers Outside Districts; a deleted district shows the city and the choice stays for the other tabs). On
 Production and Loans, or a tab whose feature is off, its slot stays empty so the tabs never move; with every district
 feature off there is no slot (`reservesPickerSlot`). The city option is the **city's name** (vanilla
@@ -148,8 +149,22 @@ The picker is **as tall as a tab**. Both are measured (`PickerRoom` in `economy-
 the tab buttons after the room marker up to the divider, after each render and for a few frames (`keepMeasuring`; no
 ResizeObserver), the padding scaled by a `100rem` probe. Production and Loans show no frame (their slot is empty).
 
+**Six tabs go narrow** (issue #104): with Park Adventures (1.7's Recreation tab) the row [picker | 6 tabs] at vanilla's
+200rem minimum ran past the bar, and Gameface blew the tabs up to a blank strip as soon as Record district budgets or
+Simulation changes reserved the picker's room. While the room is reserved and there are six tabs (`narrowTabs`), every
+tab is 160rem (`$narrow-tab`): 360 + 6 × 160 + 5 × 6 + 40 = 1390rem, inside the bar's ~1430rem (`ROW_REM`, measured:
+[picker | 5 tabs], 1424rem, fits); `tab-colors.test.ts` checks the sums. Five tabs keep vanilla's width.
+
+**Tab colours** (Options > Economy tabs, its own Options tab, group Colours; a user request): `EnableTabColours` (on) and a dropdown
+per tab from a 12-colour palette (`Mod/Logic/TabColours.cs`; defaults Budget blue, Taxation light green, Services red,
+Production yellow, Recreation dark green, Loans purple). `DistrictListUISystem` sends `tabColors` (a key per vanilla
+tab id, `""` while off); `tab-colors.ts` turns it into marker classes: `p<n>-<key>` tints the tab at place n (30%,
+45% on hover), `s<n>-<key>` gives the selected one a brighter gradient of its own colour. The marker is mounted for the
+colours even with every district feature off (then without the picker's room: `.reserved` carries the margin).
+How the classes reach vanilla's tabs: [cs2-ui-modding.md § Economy panel header](../cs2-ui-modding.md#reusing-and-replacing-vanilla-ui).
+
 `district/district-selector.tsx` (`compact` in the header: it fills its 340rem slot, 20rem before Budget, and the name
-takes what the arrows leave; a 22rem bold name, above the tabs' `--fontSizeL` labels for hierarchy, user requests;
+takes what the arrows leave, a small down arrow at its right (vanilla `ThickStrokeArrowDown`, flipped while the list is open; a user request); a 22rem bold name, above the tabs' `--fontSizeL` labels for hierarchy, user requests;
 centred by a line-height of the measured tab height; clipped with an ellipsis): `‹ [name] ›`, span buttons on the rows' value-field box
 (vanilla `NumberField`'s secondary background, `rgba(6,10,16,.7)` with 8rem corners: `$value-field-bg`), so the name
 and both arrows read as controls; the name is bold (scoped under `.district-selector` so the later

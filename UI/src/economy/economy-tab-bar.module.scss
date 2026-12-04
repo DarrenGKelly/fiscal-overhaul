@@ -36,7 +36,8 @@ $picker-gap: 20rem;
   z-index: 20;
 }
 
-.picker-room + button {
+// Only while the picker's room is reserved: the marker is also there, without the room, for the tab colours below.
+.picker-room.reserved + button {
   margin-left: $picker-width + $picker-gap;
 }
 
@@ -81,4 +82,68 @@ $divider-gap: 40rem;
   width: 100rem;
   height: 0;
   visibility: hidden;
+}
+
+// ---- Per-tab reach: the marker sits right before Budget; each tab is reached with `+` chains (the sibling selector
+// proven in Gameface), through the three district tabs, the divider (a div), then the city-only tabs. tab-colors.ts
+// gives the marker its classes only for that layout. ----
+$tab-chains: (
+  1: "+ button",
+  2: "+ button + button",
+  3: "+ button + button + button",
+  4: "+ button + button + button + div + button",
+  5: "+ button + button + button + div + button + button",
+  6: "+ button + button + button + div + button + button + button",
+);
+
+// Six tabs beside the picker (1.7's Recreation, Park Adventures): vanilla's 200rem minimum made the row
+// [picker | 6 tabs] wider than the bar, and Gameface blew every tab up to a blank strip (issue #104). At $narrow-tab
+// the row is 360 + 6 x 160 + 5 x 6 + 40 = 1390rem, inside the bar's ~1416rem (tab-colors.test.ts checks the sum);
+// a long label ends in vanilla's ellipsis.
+$narrow-tab: 160rem;
+
+@each $n, $chain in $tab-chains {
+  .picker-room.narrow #{$chain} {
+    min-width: $narrow-tab;
+    max-width: $narrow-tab;
+  }
+}
+
+// ---- Tab colours (Options > Tab colours): the palette, as Mod/Logic/TabColours.cs and tab-colors.ts name it. ----
+$tab-palette: (
+  blue: (47, 127, 216),
+  lightgreen: (92, 191, 74),
+  red: (208, 68, 60),
+  yellow: (214, 169, 42),
+  purple: (138, 85, 201),
+  darkgreen: (46, 125, 70),
+  orange: (224, 123, 42),
+  teal: (35, 153, 142),
+  pink: (214, 90, 156),
+  cyan: (42, 179, 214),
+  brown: (141, 100, 64),
+  grey: (125, 133, 144),
+);
+
+// An unselected tab: vanilla's look tinted by its colour; selected: a brighter gradient of the same colour (a user
+// request: not vanilla's blue), shaped like vanilla's accent gradient.
+@each $key, $rgb in $tab-palette {
+  $r: nth($rgb, 1);
+  $g: nth($rgb, 2);
+  $b: nth($rgb, 3);
+  @each $n, $chain in $tab-chains {
+    .picker-room.p#{$n}-#{$key} #{$chain} {
+      background-color: rgba($r, $g, $b, 0.3);
+    }
+    .picker-room.p#{$n}-#{$key} #{$chain}:hover {
+      background-color: rgba($r, $g, $b, 0.45);
+    }
+    // Selected: named on the marker (s<n>-<key>, tab-colors.ts), as a `.selected` on the tab at the end of the chain
+    // never matched in game; !important over vanilla's `.tab.selected` accent gradient.
+    .picker-room.s#{$n}-#{$key} #{$chain} {
+      background-color: rgba(0, 0, 0, 0) !important;
+      background-image: linear-gradient(mix(white, rgb($r, $g, $b), 35%), rgb($r, $g, $b)) !important;
+      color: white;
+    }
+  }
 }
