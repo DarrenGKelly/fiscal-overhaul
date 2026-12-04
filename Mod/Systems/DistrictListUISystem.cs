@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 using System.Collections.Generic;
 using Colossal.UI.Binding;
 using FiscalOverhaul.Logic;
@@ -63,6 +63,8 @@ namespace FiscalOverhaul
 
         public void SetSettings(Setting setting) => m_Setting = setting;
 
+        private ValueBinding<string> m_TabColorsBinding;
+
         private bool RecordsDistrictBudget => m_Setting != null && FeatureGates.RecordsDistrictBudget(m_Setting.EnableBudgetChart, m_Setting.EnableDistrictBudget);
         private bool ShowsServiceBudgets => m_Setting != null && FeatureGates.ShowsDistrictServiceBudgets(m_Setting.EnableSimulationChanges, m_Setting.EnableDistrictServiceBudget);
         /// <summary>The tax engine charges, so the Taxation tab shows its district selector (TaxRatesUISystem's engineOn).</summary>
@@ -87,11 +89,14 @@ namespace FiscalOverhaul
             AddBinding(m_DistrictsBinding = new RawValueBinding(BudgetHistoryUISystem.kGroup, "districts", WriteDistricts));
             AddBinding(m_ServiceEnabledBinding = new ValueBinding<bool>(BudgetHistoryUISystem.kGroup, "districtServiceBudgetEnabled", false));
             AddBinding(m_ServiceBudgetsBinding = new RawValueBinding(BudgetHistoryUISystem.kGroup, "districtServiceBudgets", WriteServiceBudgets));
+            // The Economy panel's tab colours (Options > Tab colours): one palette key per vanilla tab id, "" while off.
+            AddBinding(m_TabColorsBinding = new ValueBinding<string>(BudgetHistoryUISystem.kGroup, "tabColors", string.Empty));
         }
 
         [Preserve]
         protected override void OnUpdate()
         {
+            if (m_Setting != null) m_TabColorsBinding.Update(m_Setting.TabColoursPayload());
             bool services = ShowsServiceBudgets;
             m_ServiceEnabledBinding.Update(services);
             bool publishes = PublishesList;

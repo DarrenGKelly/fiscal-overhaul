@@ -55,7 +55,7 @@ Work branches are `feature/<kebab>` or `fix/<kebab>`; `master` changes only thro
 
 - **C# side publishes, UI side draws.** `Mod/Systems/*UISystem.cs` expose bindings in the `"fiscalOverhaul"` group
   (`budgetChartEnabled`, `history`, `setSpan`, `districtBudgetEnabled`, `districts`, `setDistrict`, `densityTaxesEnabled`, `densityTaxes`,
-  `setDensityTax`, `servicesTableEnabled`, `districtServiceBudgetEnabled`, `districtServiceBudgets`, `setDistrictServiceBudget`, `taxEngineWarning`, `taxRates`, `setTaxRate`, `resetDistrictTaxRates`, `logTiming`) and compute
+  `setDensityTax`, `servicesTableEnabled`, `districtServiceBudgetEnabled`, `districtServiceBudgets`, `setDistrictServiceBudget`, `tabColors`, `taxEngineWarning`, `taxRates`, `setTaxRate`, `resetDistrictTaxRates`, `logTiming`) and compute
   only while the Economy panel is open and the feature is on. The UI reads them through `UI/src/bindings.ts`, alongside
   the vanilla `economyBudget`/`taxation` bindings.
 - **Feature switches:** Options > Fiscal Overhaul (on an untested game version with Run on untested off, a warning notice
@@ -66,7 +66,8 @@ Work branches are `feature/<kebab>` or `fix/<kebab>`; `master` changes only thro
   simulation (`EnableDensityTaxes`, `EnableDistrictServiceBudget`, both default on, and
   `RunOnUntestedGameVersion`), greyed out while the master is off; **Reset**, the reset buttons. Master off turns every
   simulation change (demand, happiness, home choice, service efficiency/upkeep, taxes) off at once; every such feature,
-  the tax engine included, gates on it first (`FeatureGates`).
+  the tax engine included, gates on it first (`FeatureGates`). A second Options tab, **Economy tabs**: a switch
+  (`EnableTabColours`, on) and a colour dropdown per Economy tab (`Mod/Logic/TabColours.cs`).
 - **District service budgets:** an absolute % per (service, district) in the save; `DistrictServiceBudgetSystem`
   rewrites service efficiency after vanilla's pass and `DistrictServiceUpkeepSystem` overwrites the Service Upkeep
   expense. The Services tab (`UI/src/services/`) adds the shared district selector and, in a district view, the area's

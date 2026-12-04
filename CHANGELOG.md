@@ -7,6 +7,18 @@ The version lives in `UI/mod.json` and `Mod/Properties/PublishConfiguration.xml`
 
 ## [Unreleased]
 
+### Fixed
+
+- The Economy tab bar no longer blanks with Park Adventures' sixth tab (Recreation) beside the district picker: the
+  six tabs narrow to fit ([#104](https://github.com/DarrenGKelly/fiscal-overhaul/issues/104)).
+- The Taxation tab shows the district picker whenever the tax engine is on, even in a city with no districts yet.
+
+### Added
+
+- Coloured Economy tabs, a colour per tab, the selected tab a brighter shade of its own. A new Options tab, Economy
+  tabs, turns them off or picks each tab's colour from a list.
+- A down arrow at the right of the district picker's name, flipped while the list is open.
+
 ## [1.3.2] - 2026-12-02
 
 ### Changed

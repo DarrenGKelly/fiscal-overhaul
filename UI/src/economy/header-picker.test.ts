@@ -58,9 +58,9 @@ describe("headerPicker visibility per tab", () => {
     expect(headerPicker(TAB.Taxation, { ...ALL_ON, taxEngineOn: false }, DISTRICTS, CITY_KEY)).toBeNull();
   });
 
-  it("keeps each tab's own rule for a city with no district: Budget shows, Taxation hides", () => {
+  it("shows on Budget and Taxation alike in a city with no district (a user request: Taxation hid alone)", () => {
     expect(headerPicker(TAB.Budget, ALL_ON, [], CITY_KEY)).not.toBeNull();
-    expect(headerPicker(TAB.Taxation, ALL_ON, [], CITY_KEY)).toBeNull();
+    expect(headerPicker(TAB.Taxation, ALL_ON, [], CITY_KEY)?.options.map((o) => o.key)).toEqual([CITY_KEY]);
   });
 });
 

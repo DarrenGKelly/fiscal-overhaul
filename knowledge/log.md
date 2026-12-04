@@ -1,5 +1,10 @@
 # Update log
 
+## 2026-12-03
+
+* **Six Economy tabs fit beside the district picker** (issue #104): with Park Adventures (1.7's Recreation tab) the row [picker | 6 tabs] ran past the bar and Gameface blanked the tab bar whenever Record district budgets or Simulation changes was on; six tabs are now 160rem each. Checked in game with the DLC. (A title-row picker was tried first and dropped: the user preferred narrower tabs.) [impl/budget-chart.md § District selector](impl/budget-chart.md#district-selector)
+* **Tab colours** (user request): Options > Economy tabs, a switch and a colour dropdown per Economy tab (12 presets); the selected tab is a brighter shade of its colour. Gameface trap found: `… + button.selected` never matches, so the selected tab is named on the marker. The district name now carries a small down arrow at its right (it opens a list). The Taxation tab's picker now shows in a city with no district, as Budget's and Services' do. Tab art (a silhouette per tab) was tried and dropped at the user's call. [impl/budget-chart.md § District selector](impl/budget-chart.md#district-selector), [cs2-ui-modding.md](cs2-ui-modding.md#reusing-and-replacing-vanilla-ui)
+
 ## 2026-12-02
 
 * **Game version 1.7.0f1** (the Park Adventures free update): the known list is `1.7.0f1` only (a 1.7 build can't load on 1.6); the tax charge is unchanged; the happiness copy is re-synced with 1.7's leisure rework (it now also writes vanilla's leisure-quality array, which 1.7's leisure systems read, and the ParkPride factor); district tax rates and service upkeep apply overlay (park) districts as vanilla does; the Budget tab hides the new leisure fee and upkeep rows at 0, as vanilla; the Economy tab bar knows the new Recreation tab, which had turned the district picker off. [impl/tax-engine.md](impl/tax-engine.md), [impl/tax-engine-effects.md § Happiness](impl/tax-engine-effects.md#happiness)

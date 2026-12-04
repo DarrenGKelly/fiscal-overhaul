@@ -1,5 +1,7 @@
-﻿using Colossal.IO.AssetDatabase;
+﻿using System.Linq;
+using Colossal.IO.AssetDatabase;
 using FiscalOverhaul.Logic;
+using Game.UI.Widgets;
 using Game.Modding;
 using Game.Settings;
 
@@ -9,13 +11,15 @@ namespace FiscalOverhaul
     /// Mod options: on an untested game version, a notice at the top (<see cref="kNoticeGroup"/>); then three groups: <see cref="kFeaturesGroup"/> (the core: only the UI and what it reads from the game),
     /// <see cref="kSimulationGroup"/> (the master switch, then every switch that changes the simulation, greyed out while
     /// the master is off) and <see cref="kResetGroup"/>. Also the density tax template (global, not per save), not shown.
+    /// A second tab, <see cref="kColoursSection"/> (Economy tabs): the tab colours, a switch and a colour per tab.
     /// The switches take effect live: the options page calls <see cref="Game.Settings.Setting.ApplyAndSave"/> on every
     /// change, and <see cref="Mod"/> pushes the new values out from <c>onSettingsApplied</c>. The game lists each group's
     /// options in declaration order; the property names are the saved keys, so keep them.
     /// </summary>
     [FileLocation(nameof(FiscalOverhaul))]
-    [SettingsUIGroupOrder(kNoticeGroup, kFeaturesGroup, kSimulationGroup, kResetGroup)]
-    [SettingsUIShowGroupName(kFeaturesGroup, kSimulationGroup, kResetGroup)]
+    [SettingsUITabOrder(kSection, kColoursSection)]
+    [SettingsUIGroupOrder(kNoticeGroup, kFeaturesGroup, kSimulationGroup, kResetGroup, kTabColoursGroup)]
+    [SettingsUIShowGroupName(kFeaturesGroup, kSimulationGroup, kResetGroup, kTabColoursGroup)]
     [SettingsUIPageWarning(typeof(Setting), nameof(ShowsUntestedVersionNotice))]
     public class Setting : ModSetting
     {
@@ -24,6 +28,8 @@ namespace FiscalOverhaul
         public const string kFeaturesGroup = "Features";
         public const string kSimulationGroup = "SimulationChanges";
         public const string kResetGroup = "Reset";
+        public const string kColoursSection = "TabColours";
+        public const string kTabColoursGroup = "TabColours";
 
         public Setting(IMod mod) : base(mod)
         {
@@ -151,6 +157,53 @@ namespace FiscalOverhaul
             }
         }
 
+        // ---- Tab colours (their own tab): the Economy panel's tabs, one colour each from a fixed palette. ----
+
+        /// <summary>Colours the Economy panel's tabs; off: vanilla's grey tabs. Only the UI changes.</summary>
+        [SettingsUISection(kColoursSection, kTabColoursGroup)]
+        public bool EnableTabColours { get; set; } = TabColours.EnabledDefault;
+
+        [SettingsUISection(kColoursSection, kTabColoursGroup)]
+        [SettingsUIDropdown(typeof(Setting), nameof(GetTabColourItems))]
+        [SettingsUIDisableByCondition(typeof(Setting), nameof(TabColoursDisabled))]
+        public string TabColourBudget { get; set; } = TabColours.BudgetDefault;
+
+        [SettingsUISection(kColoursSection, kTabColoursGroup)]
+        [SettingsUIDropdown(typeof(Setting), nameof(GetTabColourItems))]
+        [SettingsUIDisableByCondition(typeof(Setting), nameof(TabColoursDisabled))]
+        public string TabColourTaxation { get; set; } = TabColours.TaxationDefault;
+
+        [SettingsUISection(kColoursSection, kTabColoursGroup)]
+        [SettingsUIDropdown(typeof(Setting), nameof(GetTabColourItems))]
+        [SettingsUIDisableByCondition(typeof(Setting), nameof(TabColoursDisabled))]
+        public string TabColourServices { get; set; } = TabColours.ServicesDefault;
+
+        [SettingsUISection(kColoursSection, kTabColoursGroup)]
+        [SettingsUIDropdown(typeof(Setting), nameof(GetTabColourItems))]
+        [SettingsUIDisableByCondition(typeof(Setting), nameof(TabColoursDisabled))]
+        public string TabColourProduction { get; set; } = TabColours.ProductionDefault;
+
+        [SettingsUISection(kColoursSection, kTabColoursGroup)]
+        [SettingsUIDropdown(typeof(Setting), nameof(GetTabColourItems))]
+        [SettingsUIDisableByCondition(typeof(Setting), nameof(TabColoursDisabled))]
+        public string TabColourRecreation { get; set; } = TabColours.RecreationDefault;
+
+        [SettingsUISection(kColoursSection, kTabColoursGroup)]
+        [SettingsUIDropdown(typeof(Setting), nameof(GetTabColourItems))]
+        [SettingsUIDisableByCondition(typeof(Setting), nameof(TabColoursDisabled))]
+        public string TabColourLoans { get; set; } = TabColours.LoansDefault;
+
+        /// <summary>The colour dropdowns' choices: the palette, each named from the locale files.</summary>
+        public DropdownItem<string>[] GetTabColourItems()
+            => TabColours.Palette.Select(k => new DropdownItem<string> { value = k, displayName = TabColours.NameKey(k) }).ToArray();
+
+        /// <summary>Greys out the colour dropdowns while the colours are off. A method, so it isn't listed as an option.</summary>
+        public bool TabColoursDisabled() => !EnableTabColours;
+
+        /// <summary>The UI's <c>tabColors</c> payload (<see cref="TabColours.Payload"/>).</summary>
+        public string TabColoursPayload()
+            => TabColours.Payload(EnableTabColours, TabColourBudget, TabColourLoans, TabColourTaxation, TabColourServices, TabColourProduction, TabColourRecreation);
+
         public override void SetDefaults()
         {
             EnableBudgetChart = FeatureGates.BudgetChartDefault;
@@ -161,6 +214,13 @@ namespace FiscalOverhaul
             EnableDistrictServiceBudget = FeatureGates.DistrictServiceBudgetDefault;
             RunOnUntestedGameVersion = FeatureGates.RunOnUntestedGameVersionDefault;
             DensityTaxOffsets = string.Empty;
+            EnableTabColours = TabColours.EnabledDefault;
+            TabColourBudget = TabColours.BudgetDefault;
+            TabColourTaxation = TabColours.TaxationDefault;
+            TabColourServices = TabColours.ServicesDefault;
+            TabColourProduction = TabColours.ProductionDefault;
+            TabColourRecreation = TabColours.RecreationDefault;
+            TabColourLoans = TabColours.LoansDefault;
         }
     }
 }

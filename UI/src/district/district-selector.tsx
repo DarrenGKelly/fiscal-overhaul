@@ -11,6 +11,8 @@ const inPortal = (at: { left: number; top: number } | null, list: JSX.Element) =
 
 // The game's font has no arrow glyphs (a tofu box): vanilla's icon, mirrored for the left arrow.
 const ARROW = "Media/Glyphs/ThickStrokeArrowRight.svg";
+// The name opens a list: a small down arrow at its right says so (a user request).
+const CARET = "Media/Glyphs/ThickStrokeArrowDown.svg";
 
 /**
  * `‹ [name] ›`: the arrows step through the options (wrapping), the name opens a list of every option. Drawn once, in
@@ -72,7 +74,8 @@ export const DistrictSelector = ({
             playSound(SOUNDS.openList);
             toggle();
           }}>
-          {current?.label ?? ""}
+          <span className={styles.districtLabel}>{current?.label ?? ""}</span>
+          <img className={`${styles.districtCaret} ${open ? styles.districtCaretOpen : ""}`} src={CARET} />
         </div>
         <div className={`${styles.spanButton} ${styles.districtArrowButton}`} onClick={() => step(1)}>
           <img className={styles.districtArrow} src={ARROW} />
